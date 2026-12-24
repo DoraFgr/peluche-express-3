@@ -495,7 +495,7 @@ function drawView(L,vx,vw,cam,viewer){   // viewer : le joueur de cette moitié 
   if(L.volcano) drawLava(cx,vw);
   const sx=Math.max(0,cx), sw=Math.min(vw+TILE,layer.width/layerScale-sx); if(sw>0) ctx.drawImage(layer,sx*layerScale,0,sw*layerScale,VH*layerScale,sx,0,sw,VH);
   const c0=Math.max(0,Math.floor(cam/TILE)), c1=Math.min(W-1,c0+Math.ceil(vw/TILE)+1);
-  const mine=allMode()&&viewer?viewer.taken:null;   // course 'Tous les boutons' : chacun voit ses propres boutons
+  const mine=allMode()&&viewer?viewer.taken:null;   // en Course : chacun voit ses propres boutons
   for(let ty=0;ty<ROWS;ty++) for(let tx=c0;tx<=c1;tx++){ let c=grid[ty][tx]; if(c===' '||STATIC.has(c)) continue;
     if(mine&&(c==='o'||c==='?')&&mine.has(tx+','+ty)){ if(c==='o') continue; c='U'; }
     drawTile(c,tx,ty,L); }
