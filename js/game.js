@@ -56,12 +56,14 @@ function afterDeath(p){
   else respawnAtStart(p);
 }
 const RACE_WAIT=15;   // secondes laissées au 2e joueur en mode Course
+const COOP_WAIT=5;    // en Ensemble : le train attend l'autre copain 5 secondes
 let waitT=0;
 function reachTrain(p){
   p.pend=[];
-  if(!(race&&numPlayers===2)){ startClear(p); return; }
+  if(numPlayers!==2){ startClear(p); return; }
   p.inTrain=true; p.dying=0;
-  if(state==='play'){ state='wait'; waitT=RACE_WAIT*60; raceWinner=p.i; wins[p.i]++; sfx.clear(); for(let i=0;i<30;i++) confetti(goalX+60,GROUND*TILE-120); }
+  if(state==='play'&&!race){ state='wait'; waitT=COOP_WAIT*60; sfx.clear(); }
+  else if(state==='play'){ state='wait'; waitT=RACE_WAIT*60; raceWinner=p.i; wins[p.i]++; sfx.clear(); for(let i=0;i<30;i++) confetti(goalX+60,GROUND*TILE-120); }
   else if(players.every(q=>q.inTrain)) startClear(p);
 }
 function startClear(winner){
@@ -525,7 +527,7 @@ function draw(){
   }
   if(state==='play'||state==='wait') players.forEach(p=>{ if(p.need>0&&!p.inTrain){ const cx=numPlayers===2?(order.indexOf(p)?VW*.75:VW*.25):VW/2, n=levelTotal-gotFor(p); banner((numPlayers===2&&!race?'Il vous manque ':'Il te manque ')+n+' bouton'+(n>1?'s':'')+' !',cx,30,VH/2+10); } });
   if(state==='wait') players.forEach(p=>{ const cx=order.indexOf(p)?VW*.75:VW*.25;
-    if(p.inTrain) banner('Arrivé premier !',cx,32,VH/2-70);
+    if(p.inTrain) banner(race?'Arrivé premier !':'Dans le train !',cx,32,VH/2-70);
     else { banner('Vite ! '+Math.ceil(waitT/60),cx,52,VH/2-70); banner('Le train va partir',cx,24,VH/2-24); } });
   if(state!=='clear') players.forEach(p=>{ if(!p.dying) return; const t=p.mode===4?'Oups ! '+Math.max(0,(race?p.lives:lives)-1)+' vies':p.timeUp?'Temps écoulé !':'Oups !';
     if(numPlayers===1) banner(mode===4?t:'Oups ! On réessaie');
