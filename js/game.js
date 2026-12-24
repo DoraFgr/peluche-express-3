@@ -97,12 +97,9 @@ function updPlayer(p){
   p.coyote = p.onGround?(p.mode===5?2:6):p.coyote-1;
   if(p.jumpBuf>0) p.jumpBuf--;
   if(p.jumpBuf>0&&p.coyote>0){ p.vy=-JUMP; p.coyote=0; p.jumpBuf=0; sfx.jump(); }
-  if(fly){ p.vy+=.35;
-    if(p.onGround) p.wing=Math.min(FLY_TIME,p.wing+FLY_TIME/60);   // posé : les ailes se rechargent en 1 seconde
-    else if(I.j&&p.wing>0){ p.wing--; p.vy=Math.max(p.vy-.9,-6); if(T%14===0) sfx.flap(); }
-    else if(I.j) p.vy=Math.min(p.vy,1.6);   // ailes fatiguées : on plane doucement
-    p.vy=Math.min(p.vy,6); }
-  else { p.vy+=(p.vy<0&&I.j)?.5:1; p.vy=Math.min(p.vy,12); }
+  p.vy+=(p.vy<0&&I.j)?.5:1;
+  if(fly&&I.j&&p.vy>1.3){ p.vy=1.3; if(T%20===0) sfx.flap(); }   // mode Vol : on plane doucement en gardant le saut
+  p.vy=Math.min(p.vy,12);
   const wasAir=!p.onGround, fallV=p.vy;
   p.walk+=Math.abs(p.vx);
   moveX(p); const b0=p.y+p.h; moveY(p);
@@ -131,7 +128,7 @@ function updPlayer(p){
     }
     if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.grace=12; sfx.stomp(); } }
   if(p.y>ROWS*TILE+30){
-    if(p.mode<=2){ dropPending(p); p.wing=FLY_TIME; p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
+    if(p.mode<=2){ dropPending(p); p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
     else { die(p,true); return; }
   }
   if(p.need>0) p.need--;
@@ -416,7 +413,7 @@ function drawPlayer(p){
   if(p.inv>0&&!p.dying&&(T>>2)%2) return;
   const x=Math.round(p.x+p.w/2-16), y=Math.round(p.y+p.h-32);
   let fr='stand'; if(p.dying||!p.onGround) fr='jump'; else if(Math.abs(p.vx)>.3) fr=(Math.floor(p.walk/14)%2)?'walk1':'walk2';
-  if(p.mode===1){ const flap=(!p.onGround&&p.inp.j)?(p.wing>0?Math.sin(T*.6)*.6:-.25):.15; ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb3d1'; ctx.lineWidth=2;
+  if(p.mode===1){ const flap=(!p.onGround&&p.inp.j)?Math.sin(T*.35)*.35:.15; ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb3d1'; ctx.lineWidth=2;
     for(const s of [-1,1]){ ctx.save(); ctx.translate(x+16-p.face*4,y+18); ctx.rotate(s*(-.6-flap)); ctx.beginPath(); ctx.ellipse(s*10,-4,11,6,0,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); } }
   const bob=HEROES[heroIds[p.i]]?.noLegs?Math.round(Math.sin(T*.12+p.i)*2+(fr==='jump'?-2:0)):0;
   drawHeroAt(heroIds[p.i],x,y+bob,p.face,fr);
