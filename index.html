@@ -350,7 +350,7 @@ function loadLevel(i,showEnemies){
   if(hard) addExtremeMonsters(L);
   enemies.forEach(e=>e.home={x:e.x,y:e.y,bx:e.bx,by:e.by,ph:e.ph,dir:e.dir});
   goalX=(L.width-10)*TILE; trainX=0; prevTrainX=0;
-  parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=numPlayers===2; sharedCam=0; raceWinner=-1;
+  mStep=0; parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=numPlayers===2; sharedCam=0; raceWinner=-1;
   buildLayer(L);
 }
 // Extrême : on mélange les monstres au lieu de juste les copier
@@ -421,9 +421,36 @@ const sfx={
   chug:()=>tone(90,.07,'triangle',.05,-30),
   over:()=>[67,64,60,55].forEach((n,i)=>tone(midi(n),.3,'triangle',.07,0,i*.22)),
 };
-const MEL=[72,0,76,79,77,76,74,0,72,74,76,72,69,0,67,0,72,0,76,79,81,79,77,76,74,76,74,72,72,0,0,0];
-const BASS=[48,55,53,55,48,55,50,48];
-setInterval(()=>{ if(!AC||muted||(state!=='play'&&state!=='wait')) return; const n=MEL[mStep%MEL.length]; if(n) tone(midi(n),.15,'triangle',.045); if(mStep%4===0) tone(midi(BASS[(mStep/4|0)%BASS.length]),.32,'triangle',.06); mStep++; },160);
+// Une musique par niveau : mélodie (notes MIDI, 0 = silence), basse (une note toutes les 4 cases), vitesse, sons
+const SONGS={
+  'Village de Noël':   {ms:150, w:'square', v:.035, bw:'triangle', bell:true,   // Jingle Bells (domaine public)
+    mel:[76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0,77,77,77,77,77,76,76,76,76,74,74,76,74,0,79,0], bass:[48,43,48,43,41,48,43,43]},
+  'Prairie aux boutons': {ms:160, w:'triangle', v:.045, bw:'triangle',
+    mel:[72,0,76,79,77,76,74,0,72,74,76,72,69,0,67,0,72,0,76,79,81,79,77,76,74,76,74,72,72,0,0,0], bass:[48,55,53,55,48,55,50,48]},
+  'La Forêt':          {ms:190, w:'triangle', v:.045, bw:'sine',
+    mel:[69,0,72,0,76,0,74,72,71,0,69,0,67,0,69,0,72,0,76,0,79,0,77,76,74,0,72,0,71,0,0,0], bass:[45,45,43,43,41,41,40,40]},
+  'Fort des oreillers':{ms:140, w:'square', v:.03, bw:'triangle',
+    mel:[67,72,67,72,76,0,74,72,69,72,69,72,74,0,72,0,67,72,67,72,76,79,77,76,74,72,74,76,72,0,0,0], bass:[48,48,53,55,48,53,55,48]},
+  'Montagne enneigée': {ms:200, w:'sine', v:.06, bw:'triangle', bell:true,
+    mel:[74,0,78,0,81,0,78,0,79,0,76,0,74,0,0,0,74,0,78,0,81,0,86,0,83,81,79,78,76,0,0,0], bass:[50,50,55,55,47,47,57,57]},
+  'Nuages de bonbons': {ms:130, w:'triangle', v:.045, bw:'triangle',
+    mel:[84,83,81,79,81,0,76,0,77,79,81,0,79,0,0,0,84,83,81,79,81,0,84,0,83,81,79,77,76,0,0,0], bass:[48,52,53,55,48,52,55,55]},
+  'Le Petit Château':  {ms:210, w:'square', v:.025, bw:'triangle',
+    mel:[62,0,65,0,69,0,68,69,70,0,69,0,65,0,0,0,62,0,65,0,69,0,72,70,69,67,65,64,62,0,0,0], bass:[38,38,46,46,41,41,45,45]},
+  'Coffre étoilé':     {ms:170, w:'sine', v:.055, bw:'triangle', bell:true,
+    mel:[77,81,84,81,77,81,84,81,79,82,86,82,79,82,86,82,77,81,84,89,88,84,81,79,77,0,0,0,0,0,0,0], bass:[41,41,46,46,41,41,48,48]},
+  'Montagne de braise':{ms:125, w:'square', v:.03, bw:'sawtooth',
+    mel:[64,64,67,64,71,0,69,67,64,64,67,64,72,71,69,0,64,64,67,64,71,0,74,72,71,69,67,66,64,0,0,0], bass:[40,40,40,43,40,40,45,47]},
+};
+const song=()=>SONGS[(LEVELS[levelIdx]||{}).name]||SONGS['Prairie aux boutons'];
+function musicTick(){ const S=song();
+  if(AC&&!muted&&(state==='play'||state==='wait')){
+    const n=S.mel[mStep%S.mel.length]; if(n) tone(midi(n),S.ms/1000*.95,S.w,S.v);
+    if(mStep%4===0) tone(midi(S.bass[(mStep/4|0)%S.bass.length]),S.ms/1000*2,S.bw,S.bw==='sawtooth'?.03:.06);
+    if(S.bell&&mStep%2===0) tone(midi(96+(mStep%4?0:4)),.04,'sine',.012);
+    mStep++; }
+  setTimeout(musicTick,S.ms); }
+setTimeout(musicTick,500);
 
 /* ---------- commandes : clavier, tactile, manettes ---------- */
 const held=new Set(), tapped=new Set();
@@ -531,6 +558,7 @@ function reachTrain(p){
   else if(players.every(q=>q.inTrain)) startClear(p);
 }
 function startClear(winner){
+  if(numPlayers===2){ split=false; players[1].cam=players[0].cam; }   // tout le monde est dans le train : un seul grand écran
   state='clear'; stateT=0; trainX=0; prevTrainX=0; allTotal+=levelTotal;
   players.forEach(p=>{p.inTrain=true;p.dying=0;}); sfx.clear();
   for(let i=0;i<40;i++) confetti(goalX+60,GROUND*TILE-120);
@@ -967,7 +995,7 @@ function draw(){
   let order=players;
   if(numPlayers===2&&split){ order=true?[players[0],players[1]]:[players[1],players[0]];
     drawView(L,0,VW/2,order[0].cam,order[0]); drawView(L,VW/2,VW/2,order[1].cam,order[1]); ctx.fillStyle='#1d1630'; ctx.fillRect(VW/2-3,0,6,VH); }
-  else drawView(L,0,VW,players[0].cam,numPlayers===1?players[0]:null);
+  else drawView(L,0,VW,players[0].cam,numPlayers===1?players[0]:{mode:Math.min(...players.map(p=>p.mode))});
   drawHUD(L);
   if(state==='clear'){
     const a=stateT<150?1:Math.max(0,1-(stateT-150)/40);
