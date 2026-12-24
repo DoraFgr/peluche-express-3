@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peluche Express 3 – Le livret du petit conducteur</title>
 <style>
 @font-face{font-family:Fredoka;font-weight:300 700;src:url(../fonts/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
@@ -11,7 +12,11 @@
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 :root{--ink:#2b2238;--soft:#6b5f78;--paper:#ffffff;--gold:#eac45f;--red:#d9605a;--blue:#5b8fd6;--green:#4fa97a;--pink:#e39cbd}
 body{margin:0;background:#888;font:15px/1.35 Fredoka,system-ui,sans-serif;color:var(--ink)}
-@media screen{body{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px}}
+@media screen{body{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px;background:#3d5f96} .page{zoom:var(--z,1);box-shadow:0 8px 24px #0004;border-radius:6px}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bar a{font:600 16px Fredoka,sans-serif;border-radius:12px;padding:10px 16px;background:var(--gold);color:var(--ink);text-decoration:none;box-shadow:0 4px 0 #0003}
+.bar a.alt{background:#ffffff22;color:#fff;box-shadow:none}
+@media print{.bar{display:none}}
 .page{width:5.5in;height:8.5in;background:var(--paper);position:relative;overflow:hidden;padding:.42in .42in .5in;break-after:page;display:flex;flex-direction:column}
 .page:last-child{break-after:auto}
 .num{position:absolute;bottom:.2in;left:0;right:0;text-align:center;font-size:11px;color:var(--soft)}
@@ -70,6 +75,7 @@ td:last-child{border-right:2px dashed #cdbfa8;border-radius:0 10px 10px 0}
 </style>
 </head>
 <body>
+<nav class="bar"><a href="../">🚂 Jouer au jeu</a><a class="alt" href="livret-peluche-express-3.pdf" download>Télécharger le livret (PDF)</a></nav>
 
 <!-- 1 · couverture -->
 <section class="page cover"><div class="panel">
@@ -291,7 +297,9 @@ document.querySelectorAll('[data-crop]').forEach(d=>{ const [f,x,y,s]=d.dataset.
   const k=w/ +s, im=new Image(); im.src='images/'+f+'.png'; im.style.width=(1920*k)+'px'; im.style.left=(-(x-s/2)*k)+'px'; im.style.top=(h/2-y*k)+'px'; im.style.left=(w/2-x*k)+'px'; d.appendChild(im); });
 
 // version « planches » (livret.html#planches) : 2 pages par feuille lettre, dans l'ordre pour plier et agrafer
-if(location.hash==='#planches'){
+// sur un petit écran (téléphone), les pages rapetissent pour tenir dans la largeur
+const fitZ=()=>document.documentElement.style.setProperty('--z',Math.min(1,(innerWidth-24)/528)); fitZ(); addEventListener('resize',fitZ);
+if(location.hash==='#planches'){ document.querySelector('.bar').remove();
   const pages=[...document.querySelectorAll('.page')], n=pages.length, order=[];
   for(let i=0;i<n/2;i+=2){ order.push([n-i,1+i],[2+i,n-1-i]); }
   const st=document.createElement('style'); st.textContent='@page{size:11in 8.5in;margin:0} .sheet{width:11in;height:8.5in;display:flex;break-after:page;background:#fff} .sheet:last-child{break-after:auto} .sheet .page{break-after:auto} @media screen{.sheet{outline:1px dashed #999}}';

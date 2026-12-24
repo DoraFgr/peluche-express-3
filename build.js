@@ -15,6 +15,8 @@ const dataUrl = f => 'data:' + MIME[path.extname(f).toLowerCase()] + ';base64,' 
 const inlineImages = s => s.replace(/(['"])(images\/[^'"]+\.(?:png|jpe?g|gif|webp|svg))\1/gi, (m, q, f) => q + dataUrl(f) + q);
 
 // le style
+// le fichier unique voyage seul : pas de lien vers le dossier du livret
+html = html.replace(/<a id="livretLink"[^>]*>[^<]*<\/a>/, '');
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, f) => '<style>\n' + read(f).replace(/url\((fonts\/[^)]+)\)/g, (m2, p) => 'url(' + dataUrl(p) + ')') + '</style>');
 // les scripts, dans le même ordre
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => {

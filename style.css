@@ -7,6 +7,7 @@ color-scheme:light dark;--bg:light-dark(#3d5f96,#1b2c52);--ink:#1d1630;--card:#f
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .wrap{max-width:max(640px,min(100%,calc((100vh - 130px)*2 + 44px)));margin:0 auto;padding:12px 16px}
+.hbtn{display:flex;gap:10px} #livretLink{font:600 16px Fredoka,sans-serif;border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;background:#ffffff22;color:#fff;text-decoration:none}
 #fs{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:8px 14px;min-height:44px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0003}
 .stage:fullscreen{border:0;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;background:#0b1020;box-shadow:none;display:flex;align-items:center;justify-content:center}
 .stage:fullscreen #game{width:100%;height:100%;object-fit:contain}
