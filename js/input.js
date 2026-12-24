@@ -52,7 +52,7 @@ function padGlobal(){
   for(const g of pads()){
     const now=g.buttons.map(b=>b.pressed), prev=padPrev[g.index]||[], ed=i=>now[i]&&!prev[i];
     const ax=g.axes[0]||0, ay=g.axes[1]||0, dir=Math.abs(ay)>Math.abs(ax)?(ay>.5?2:ay<-.5?-2:0):(ax>.5?1:ax<-.5?-1:0);   // ±1 gauche/droite, ±2 haut/bas
-    if(state==='title'){ if(now.some((b,i)=>b&&!prev[i])) showMenu(); }
+    if(state==='title'){ if([0,1,2,3,9].some(ed)) showMenu(); }   // A B X Y ou Start
     else if(state==='menu'||msg.classList.contains('show')){
       const st=padAxis[g.index]!==dir;
       if(ed(14)||(dir===-1&&st)) moveFocus(-1);

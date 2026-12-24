@@ -53,7 +53,7 @@ menuEl.addEventListener('change',e=>{
 const GAMEKEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'];
 addEventListener('keydown',e=>{
   audio(); const c=e.code;
-  if(state==='title'){ e.preventDefault(); held.add(c); showMenu(); return; }
+  if(state==='title'){ if(c==='Enter'||c==='NumpadEnter'||c==='Space'||/^Key[A-Z]$/.test(c)){ e.preventDefault(); held.add(c); showMenu(); } return; }   // Entrée, Espace ou une lettre (pas le volume, etc.)
   if(state!=='menu'&&!msg.classList.contains('show')&&GAMEKEYS.includes(c)) e.preventDefault();
   // menu : flèches pour se déplacer (haut/bas = rangée par rangée)
   if((state==='menu'||msg.classList.contains('show'))&&e.target.tagName!=='INPUT'&&/^Arrow/.test(c)){ e.preventDefault();

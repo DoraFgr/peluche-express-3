@@ -31,7 +31,7 @@ function drawTitle(){
   if(T%9===0&&titleX>-200&&titleX<VW) part({x:titleX+151,y:GROUND*TILE-70,vx:-1.4,vy:-1.4-Math.random(),life:70,max:70,size:9+Math.random()*5,color:'#ffffffd0'});
   banner('Peluche Express 3',VW/2,78,VH/2-120);
   banner('Les copains en peluche prennent le petit train',VW/2,24,VH/2-62);
-  if((T>>5)%2===0) banner('Appuie sur un bouton pour jouer',VW/2,30,VH/2+10);
+  banner('Appuie sur un bouton pour jouer',VW/2,30,VH/2+10);   // fixe : pas de clignotement
 }
 function showMenu(){ state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu(); }
 // bouton pas sécurisé : il retourne à sa place
