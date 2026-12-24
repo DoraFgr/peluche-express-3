@@ -21,6 +21,18 @@ function startGame(m){
   audio(); if(m) mode=m; pBtn=[0,0]; allTotal=0; wins=[0,0]; lives=3*numPlayers; players=[];
   hideMsg(); stage.classList.remove('menu'); loadLevel(Math.min(startLvl,unlocked)); state='play'; document.activeElement?.blur?.();
 }
+// écran titre : le petit train passe avec tous les copains
+let titleX=-420;
+function showTitle(){ state='title'; hideMsg(); players=[]; loadLevel(0,true); menuCam=prevMenuCam=0; titleX=-420; stage.classList.remove('menu'); menuEl.innerHTML=''; }
+function drawTitle(){
+  ctx.fillStyle='#8d8fa0'; ctx.fillRect(0,GROUND*TILE-3,VW,3);   // les rails
+  ctx.fillStyle='#6b4a32'; for(let x=0;x<VW;x+=24) ctx.fillRect(x,GROUND*TILE,12,4);
+  drawTrain({x:titleX,cars:3,riders:Object.keys(HEROES)});
+  if(T%9===0&&titleX>-200&&titleX<VW) part({x:titleX+151,y:GROUND*TILE-70,vx:-1.4,vy:-1.4-Math.random(),life:70,max:70,size:9+Math.random()*5,color:'#ffffffd0'});
+  banner('Peluche Express 3',VW/2,78,VH/2-120);
+  banner('Les copains en peluche prennent le petit train',VW/2,24,VH/2-62);
+  if((T>>5)%2===0) banner('Appuie sur un bouton pour jouer',VW/2,30,VH/2+10);
+}
 function showMenu(){ state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu(); }
 // bouton pas sécurisé : il retourne à sa place
 function dropPending(p){
@@ -132,7 +144,7 @@ function hitBlock(p,tx,ty){
   else sfx.bump();
   for(const e of enemies) if(e.alive&&!e.dead&&e.type==='w'&&Math.abs(e.x+e.w/2-(tx*TILE+16))<26&&Math.abs(e.y+e.h-ty*TILE)<6){ e.dead=30; sfx.stomp(); }
 }
-function nearAnyView(x){ const vw=viewW(); if(state==='menu') return x>menuCam-200&&x<menuCam+VW+260; return players.some(p=>x>p.cam-200&&x<p.cam+vw+260); }
+function nearAnyView(x){ const vw=viewW(); if(state==='menu'||state==='title') return x>menuCam-200&&x<menuCam+VW+260; return players.some(p=>x>p.cam-200&&x<p.cam+vw+260); }
 function reviveEnemy(e){ if(players.some(p=>Math.abs(p.x-e.home.x)<90&&Math.abs(p.y-e.home.y)<120)){ e.resp=60; return; }
   Object.assign(e,e.home,{alive:true,dead:0,vy:0,px:undefined,py:undefined}); puff(e.x+e.w/2,e.y+e.h/2,10,"#b9a6ff"); }
 function updEnemies(){
@@ -185,6 +197,7 @@ function updTrain(){
   if(stateT>=CLEAR_T) nextLevel();
 }
 function stepInner(){
+  if(state==='title'){ menuCam+=.4; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } titleX+=1.8; if(titleX>VW+40){ titleX=-420; if(AC&&!muted) sfx.whistle(); } updEnemies(); updParts(); return; }
   if(state==='menu'){ menuCam+=.8; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } updPlats(); updEnemies(); updParts(); return; }
   if(state==='pause'||state==='over') return;
   if(state==='win'){ updParts(); if(T%6===0) confetti(players[0].cam+Math.random()*viewW(),-10); return; }
@@ -405,28 +418,32 @@ function drawPlayer(p){
   drawHeroAt(heroIds[p.i],x,y+bob,p.face,fr);
   if(numPlayers===2){ ctx.font='700 13px Fredoka, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=p.i?'#3a86ff':'#ef4b4b'; ctx.fillText('J'+(p.i+1),x+16,y-(HEROES[heroIds[p.i]]?.noLegs?18:8)); }
 }
-function drawTrain(){
-  const gx=goalX+trainX, gy=GROUND*TILE, wob=trainX>0?Math.sin(trainX*.3)*1:0;
-  // drapeau de la gare (reste en place)
-  ctx.fillStyle='#6b4226'; ctx.fillRect(goalX-60,gy-110,6,110);
-  ctx.fillStyle='#ef4b4b'; ctx.beginPath(); ctx.moveTo(goalX-54,gy-110); ctx.lineTo(goalX-18,gy-98); ctx.lineTo(goalX-54,gy-86); ctx.fill();
+// le petit train. Sans options : celui de la gare, à la fin du niveau.
+// o.x : position à l'écran (écran titre), o.cars : nombre de wagons de passagers, o.riders : les héros assis dedans
+function drawTrain(o={}){
+  const title=o.x!==undefined, dist=title?o.x:trainX, gx=title?o.x:goalX+trainX, gy=GROUND*TILE, wob=dist>0?Math.sin(dist*.3)*1:0, cars=o.cars||1;
+  if(!title){   // drapeau de la gare (reste en place)
+    ctx.fillStyle='#6b4226'; ctx.fillRect(goalX-60,gy-110,6,110);
+    ctx.fillStyle='#ef4b4b'; ctx.beginPath(); ctx.moveTo(goalX-54,gy-110); ctx.lineTo(goalX-18,gy-98); ctx.lineTo(goalX-54,gy-86); ctx.fill(); }
   // wagon de marchandises (cadeaux)
-  const cg=gx-84;
+  const cg=gx-84*cars;
   rr(cg,gy-40+wob,70,28,6,'#2ec27e','#1d1630');
   rr(cg+6,gy-60+wob,22,20,3,'#ff6fb5','#1d1630'); rr(cg+32,gy-56+wob,16,16,3,'#ffd23f','#1d1630'); rr(cg+50,gy-62+wob,14,22,3,'#3a86ff','#1d1630');
   ctx.fillStyle='#1d1630'; ctx.fillRect(cg+68,gy-24,18,4);
-  // passagers + wagon
-  players.forEach((p,i)=>{ if(p.inTrain) drawHeroAt(heroIds[i],gx+(numPlayers===2?4+i*32:18),gy-58+wob,1,'stand'); });
-  rr(gx,gy-40+wob,70,28,6,'#3a86ff','#1d1630'); ctx.fillStyle='#ffd23f'; ctx.fillRect(gx+6,gy-34+wob,58,5);
+  // wagons de passagers
+  for(let k=cars-1;k>=0;k--){ const wx=gx-84*k;
+    if(o.riders) o.riders.slice(k*2,k*2+2).forEach((id,j)=>drawHeroAt(id,wx+4+j*32,gy-58+wob,1,'stand'));
+    else if(k===0) players.forEach((p,i)=>{ if(p.inTrain) drawHeroAt(heroIds[i],wx+(numPlayers===2?4+i*32:18),gy-58+wob,1,'stand'); });
+    rr(wx,gy-40+wob,70,28,6,'#3a86ff','#1d1630'); ctx.fillStyle='#ffd23f'; ctx.fillRect(wx+6,gy-34+wob,58,5);
+    ctx.fillStyle='#1d1630'; ctx.fillRect(wx+66,gy-24,18,4); }
   // locomotive
   rr(gx+80,gy-58+wob,50,46,6,'#ef4b4b','#1d1630'); rr(gx+86,gy-52+wob,24,18,4,'#d8f4ff','#1d1630');
   rr(gx+124,gy-36+wob,46,24,8,'#ef4b4b','#1d1630'); rr(gx+144,gy-62+wob,14,28,3,'#2b2238'); rr(gx+140,gy-66+wob,22,8,3,'#2b2238');
   rr(gx+76,gy-64+wob,58,8,3,'#2b2238'); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(gx+170,gy-26+wob,5,0,7); ctx.fill();
-  if(state==='clear'){ ctx.fillStyle='#fff4a0'; ctx.globalAlpha=.35; ctx.beginPath(); ctx.moveTo(gx+172,gy-26); ctx.lineTo(gx+300,gy-50); ctx.lineTo(gx+300,gy-2); ctx.fill(); ctx.globalAlpha=1; }
-  ctx.fillStyle='#1d1630'; ctx.fillRect(gx+66,gy-24,16,4);
-  const a=trainX/10;
+  if(state==='clear'||title){ ctx.fillStyle='#fff4a0'; ctx.globalAlpha=.35; ctx.beginPath(); ctx.moveTo(gx+172,gy-26); ctx.lineTo(gx+300,gy-50); ctx.lineTo(gx+300,gy-2); ctx.fill(); ctx.globalAlpha=1; }
+  const a=dist/10, wheels=[cg-gx+14,cg-gx+56]; for(let k=0;k<cars;k++) wheels.push(-84*k+14,-84*k+52); wheels.push(96,124,154);
   ctx.strokeStyle='#1d1630'; ctx.lineWidth=2;
-  for(const wx of [cg-gx+14,cg-gx+56,14,52,96,124,154]){ const r=wx>80?11:9, wy=gy-r+1; ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(gx+wx,wy,r,0,7); ctx.fill(); ctx.stroke();
+  for(const wx of wheels){ const r=wx>80?11:9, wy=gy-r+1; ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(gx+wx,wy,r,0,7); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(gx+wx,wy); ctx.lineTo(gx+wx+Math.cos(a)*r,wy+Math.sin(a)*r); ctx.stroke(); }
   // bielle
   ctx.strokeStyle='#8d8fa0'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(gx+96+Math.cos(a)*6,gy-10+Math.sin(a)*6); ctx.lineTo(gx+154+Math.cos(a)*6,gy-10+Math.sin(a)*6); ctx.stroke();
@@ -490,6 +507,7 @@ function draw(){
   const L=LEVELS[levelIdx];
   main.setTransform(scale,0,0,scale,0,0); main.imageSmoothingEnabled=false;
   if(state==='menu'){ drawView(L,0,VW,menuCam); return; }
+  if(state==='title'){ drawView(L,0,VW,menuCam); drawTitle(); drawParts(); return; }
   let order=players;
   if(numPlayers===2&&split){ order=true?[players[0],players[1]]:[players[1],players[0]];
     drawView(L,0,VW/2,order[0].cam,order[0]); drawView(L,VW/2,VW/2,order[1].cam,order[1]); ctx.fillStyle='#1d1630'; ctx.fillRect(VW/2-3,0,6,VH); }

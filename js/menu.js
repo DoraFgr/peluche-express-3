@@ -53,6 +53,7 @@ menuEl.addEventListener('change',e=>{
 const GAMEKEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'];
 addEventListener('keydown',e=>{
   audio(); const c=e.code;
+  if(state==='title'){ e.preventDefault(); held.add(c); showMenu(); return; }
   if(state!=='menu'&&!msg.classList.contains('show')&&GAMEKEYS.includes(c)) e.preventDefault();
   if(!held.has(c)){
     if(state==='menu'&&!(race&&numPlayers===2)&&/^(Digit|Numpad)[1-5]$/.test(c)&&e.target.tagName!=='INPUT'){ save(); startGame(+c.slice(-1)); }
@@ -66,6 +67,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>held.delete(e.code));
 addEventListener('blur',()=>held.clear());
 addEventListener('pointerdown',audio);
+stage.addEventListener('click',()=>{ if(state==='title') showMenu(); });
 document.querySelectorAll('#pad button').forEach(b=>{
   const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); touch[k]=true; b.setPointerCapture?.(e.pointerId); });
@@ -79,5 +81,5 @@ const savedCustom=store.get('pe_custom'); if(savedCustom) setCustom(savedCustom)
 document.getElementById('fs').onclick=()=>{ audio(); goFullscreen(); };
 document.addEventListener('fullscreenchange',()=>{ document.getElementById('fs').textContent=document.fullscreenElement?'Quitter le plein écran':'Plein écran'; });
 const stageRO=new ResizeObserver(resize); stageRO.observe(stage);
-showMenu();
+showTitle();
 requestAnimationFrame(t=>{ last=t; loop(t); });
