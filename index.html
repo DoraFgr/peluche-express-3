@@ -102,8 +102,8 @@ button:focus-visible,label:focus-visible,.mode:focus,.hero:focus,.chip:focus,.bt
    ===================================================================== */
 const HEROES = {
   fox:      { name:'Filou',    kind:'fox',   pal:{b:'#f37b1d',l:'#fff6ea',k:'#8a3d0c',p:'#ff9fb0',d:'#3a2216',r:'#2a9df4'} },
-  seahorse: { name:'Orie',     kind:'seahorse', noLegs:true, pal:{b:'#5fcfae',k:'#2f8a73',c:'#7cc843',f:'#f6a530',y:'#ffd54a',h:'#ec4f82'} },
-  seahorse2:{ name:'Marin',    kind:'seahorse', noLegs:true, pal:{b:'#6f93d8',k:'#3d5ea8',c:'#7b6fd6',f:'#f6a530',y:'#ffd54a',h:'#ec4f82'} },
+  seahorse: { name:'Orie',     kind:'seahorse', noLegs:true, pal:{b:'#6f93d8',k:'#3d5ea8',c:'#7b6fd6',f:'#f6a530',y:'#ffd54a',h:'#ec4f82'} },
+  seahorse2:{ name:'Marin',    kind:'seahorse', noLegs:true, pal:{b:'#5fcfae',k:'#2f8a73',c:'#7cc843',f:'#f6a530',y:'#ffd54a',h:'#ec4f82'} },
   bear:     { name:'Nounours', kind:'bear',  pal:{b:'#b5794a',l:'#efd2a8',k:'#5e3a20',p:'#f39ab4',d:'#5e3a20',r:'#e8473f'} },
   bunny:    { name:'Pompon',   kind:'bunny', pal:{b:'#f6f1ea',l:'#ffffff',k:'#8a7d92',p:'#f7a6c4',d:'#f7a6c4',r:'#3a86ff'} },
   cat:      { name:'Mimi',     kind:'cat',   pal:{b:'#9aa0ad',l:'#e9ecf2',k:'#4a4e5c',p:'#f78fa0',d:'#6b7080',r:'#ef4b4b'} },
@@ -123,12 +123,13 @@ function drawAnimal(g,h,fr){
   const P=h.pal, K=P.k;
   const legs={stand:[[12.5,28.6],[19.5,28.6]],walk1:[[10.5,28.6],[21.5,27.6]],walk2:[[14.5,28.6],[17.5,28.6]],jump:[[11.5,26.6],[20.5,26.6]]}[fr];
   // queue (derrière)
-  if(h.kind==='fox'){ g.save(); shape(g,soft(g,P.b,6,19,6),K,ell(g,6.2,19,6.4,3.6,-.85)); g.beginPath(); ell(g,6.2,19,6.4,3.6,-.85)(); g.clip(); shape(g,P.l,null,ell(g,2.3,14.4,3.2,3)); g.restore(); g.beginPath(); ell(g,6.2,19,6.4,3.6,-.85)(); g.strokeStyle=K; g.lineWidth=1.1; g.stroke(); }
+  if(h.kind==='fox'){ const tail=()=>{ g.moveTo(11,25.5); g.bezierCurveTo(4,26,-1.5,20,0,12.5); g.bezierCurveTo(1,8.5,4.5,8,6,10.5); g.bezierCurveTo(7,15,8,19.5,12.5,22); g.closePath(); };
+    shape(g,soft(g,P.b,5,17,8),K,tail); g.save(); g.beginPath(); tail(); g.clip(); shape(g,P.l,null,ell(g,2.6,10,4.2,3.6,-.5)); g.restore(); g.beginPath(); tail(); g.strokeStyle=K; g.lineWidth=1.1; g.stroke(); }
   if(h.kind==='cat'){ g.lineCap='round'; g.beginPath(); g.moveTo(10,26); g.quadraticCurveTo(3,25,4.5,16); g.strokeStyle=K; g.lineWidth=3.6; g.stroke(); g.strokeStyle=P.b; g.lineWidth=2.2; g.stroke(); }
   if(h.kind==='bunny') shape(g,'#ffffff',K,ell(g,8.6,24.5,3,2.8));
   if(h.kind==='bear') shape(g,P.b,K,ell(g,9.2,25,2.2,2));
   // pattes
-  legs.forEach(([x,y],i)=>{ shape(g,i?soft(g,P.b,x,y,3.4):mixHex(P.b,'#000000',.12),K,ell(g,x,y,2.7,3.4)); shape(g,P.l,null,ell(g,x+.4,y+2,1.8,1)); });
+  legs.forEach(([x,y],i)=>{ const lc=h.kind==='fox'?P.d:P.b; shape(g,i?soft(g,lc,x,y,3.4):mixHex(lc,'#000000',.12),K,ell(g,x,y,2.7,3.4)); if(h.kind!=='fox') shape(g,P.l,null,ell(g,x+.4,y+2,1.8,1)); });
   // corps et ventre
   shape(g,soft(g,P.b,16,23.5,7),K,ell(g,16,23.5,7.3,6.2));
   shape(g,P.l,null,ell(g,17.6,24.6,4.3,3.9));
@@ -140,19 +141,28 @@ function drawAnimal(g,h,fr){
   shape(g,P.r,mixHex(P.r,'#000000',.3),ell(g,16,18.2,7.4,2.1),.8);
   shape(g,P.r,mixHex(P.r,'#000000',.3),tri(g,[9.6,18.5,12.2,18.8,10.8,23.6,8.6,23]),.8);
   // oreilles (derrière la tête)
-  if(h.kind==='fox'){ for(const t of [[8.2,8.6,9.6,.6,14.4,5.2],[17.4,4.6,21.6,.4,23.6,8.4]]){ shape(g,soft(g,P.b,t[2],t[3]+4,5),K,tri(g,t)); shape(g,P.d,null,tri(g,[t[0]+(t[2]-t[0])*.55,t[1]+(t[3]-t[1])*.55,t[2],t[3]+.5,t[4]+(t[2]-t[4])*.55,t[5]+(t[3]-t[5])*.55])); } }
+  if(h.kind==='fox'){ for(const t of [[7.4,9,8.2,-1.6,14.6,4.8],[17,4.4,22.4,-1.8,24.4,8.6]]){ shape(g,soft(g,P.b,t[2],t[3]+5,6),K,tri(g,t)); shape(g,P.l,null,tri(g,[(t[0]*2+t[2])/3+.4,(t[1]*2+t[3])/3+.8,t[2],t[3]+2.6,(t[4]*2+t[2])/3-.2,(t[5]*2+t[3])/3+.8])); shape(g,P.d,null,tri(g,[t[0]+(t[2]-t[0])*.7,t[1]+(t[3]-t[1])*.7,t[2],t[3],t[4]+(t[2]-t[4])*.7,t[5]+(t[3]-t[5])*.7])); } }
   if(h.kind==='cat'){ for(const t of [[8.2,8.6,9.4,1.2,14.2,5.2],[17.8,4.6,22.6,1.2,23.8,8.6]]){ shape(g,soft(g,P.b,t[2],t[3]+4,5),K,tri(g,t)); shape(g,P.p,null,tri(g,[(t[0]*2+t[2])/3,(t[1]*2+t[3])/3+.6,t[2],t[3]+1.6,(t[4]*2+t[2])/3,(t[5]*2+t[3])/3+.6])); } }
   if(h.kind==='bear'){ for(const [x,y] of [[8.6,6.6],[22.8,6]]){ shape(g,soft(g,P.b,x,y,3.3),K,ell(g,x,y,3.3,3.3)); shape(g,P.p,null,ell(g,x,y+.3,1.8,1.8)); } }
   if(h.kind==='bunny'){ for(const [x,y,r] of [[11.6,.6,-.18],[19.2,0,.22]]){ shape(g,soft(g,P.b,x,y,4),K,ell(g,x,y,2.7,6.2,r)); shape(g,P.p,null,ell(g,x,y+.6,1.3,4.4,r)); } }
   // tête
+  if(h.kind==='fox'){
+    const head=()=>{ g.moveTo(7,11); g.bezierCurveTo(7,4,13,2.6,17,3.2); g.bezierCurveTo(21.5,3.8,24,7,25,9.6); g.bezierCurveTo(27.5,11,29.8,12.2,30,13.6); g.bezierCurveTo(30,15,27.6,16,24,17.4); g.bezierCurveTo(21,19.4,16,19.8,12,18.4); g.bezierCurveTo(8.2,17,7,14.2,7,11); };
+    shape(g,soft(g,P.b,15.5,10.5,10),K,head);
+    g.save(); g.beginPath(); head(); g.clip(); shape(g,P.l,null,()=>{ g.moveTo(8,14.6); g.quadraticCurveTo(14,11.6,19.6,12.6); g.quadraticCurveTo(25,11.8,31,13.6); g.lineTo(31,21); g.lineTo(8,21); g.closePath(); }); g.restore();   // joues et menton blancs
+    g.beginPath(); head(); g.strokeStyle=K; g.lineWidth=1.1; g.stroke();
+    eye(g,15.6,9.8,1.4,1.9); eye(g,20.6,9.6,1.3,1.8);
+    shape(g,'#2a1a1a',null,ell(g,29.4,13.4,1.4,1.1));
+    g.beginPath(); g.moveTo(23,15.6); g.quadraticCurveTo(24.6,17,26.6,15.5); g.strokeStyle=K; g.lineWidth=.7; g.lineCap='round'; g.stroke();
+    g.globalAlpha=.5; shape(g,P.p,null,ell(g,12.6,14.2,1.7,1)); g.globalAlpha=1;
+  } else {
   shape(g,soft(g,P.b,16.5,11.5,9.5),K,ell(g,16.5,11.5,9.8,8));
-  // museau, yeux, nez, bouche, joues
-  if(h.kind==='fox'){ shape(g,P.l,null,()=>{ g.moveTo(14.5,13); g.quadraticCurveTo(19,8.8,26.4,13.2); g.quadraticCurveTo(24,19.2,16.5,18.6); g.quadraticCurveTo(13.6,16,14.5,13); }); }
-  else shape(g,P.l,null,ell(g,22.2,14.6,4,3));
+  shape(g,P.l,null,ell(g,22.2,14.6,4,3));
   eye(g,16.8,10.6,1.5,2); eye(g,22.4,10.6,1.4,1.9);
   shape(g,h.kind==='bunny'||h.kind==='cat'?P.p:'#2a1a1a',null,ell(g,25.3,13.6,1.5,1.1));
   g.beginPath(); g.moveTo(22.2,15.4); g.quadraticCurveTo(23.5,17,25,15.3); g.strokeStyle=K; g.lineWidth=.7; g.lineCap='round'; g.stroke();
   g.globalAlpha=.55; shape(g,P.p,null,ell(g,13.8,14.6,1.8,1.1)); g.globalAlpha=1;
+  }
   if(h.kind==='cat'){ g.strokeStyle=K; g.lineWidth=.45; g.beginPath(); for(const dy of [-.6,.6]){ g.moveTo(25.4,14.4); g.lineTo(28.8,14.2+dy*2.2); } g.stroke(); }
 }
 
