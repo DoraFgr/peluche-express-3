@@ -411,8 +411,8 @@ const held=new Set(), tapped=new Set();
 const K=c=>held.has(c)||tapped.has(c);
 const KEYMAP={
   solo:{l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],j:['Space','KeyW','ArrowUp','KeyZ'],run:['ShiftLeft','ShiftRight','KeyX']},
-  p1:  {l:['KeyA'],r:['KeyD'],j:['KeyW','Space'],run:['ShiftLeft']},
-  p2:  {l:['ArrowLeft'],r:['ArrowRight'],j:['ArrowUp','Enter','Numpad0'],run:['ShiftRight','Slash','Numpad1']},
+  p1:  {l:['ArrowLeft'],r:['ArrowRight'],j:['ArrowUp','Enter','Numpad0'],run:[]},   // joueur 1 : flèches
+  p2:  {l:['KeyA'],r:['KeyD'],j:['KeyW','Space'],run:[]},                          // joueur 2 : W A D
 };
 function pads(){ try{ return [...(navigator.getGamepads?.()||[])].filter(g=>g&&g.connected); }catch(e){ return []; } }
 // Xbox et PlayStation : en mode "standard", A/✕ = 0, B/○ = 1, X/□ = 2, Y/△ = 3, croix = 12-15, Start/Options = 9
