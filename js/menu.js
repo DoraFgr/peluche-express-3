@@ -10,8 +10,9 @@ function renderMenu(){
   const sig=el=>el&&el.dataset?el.dataset.act+'|'+el.dataset.v+'|'+el.dataset.p:'';
   const was=sig(document.activeElement);
   let h=`<h2>Joueurs</h2><div class="row">${chip('np',1,'1 joueur',numPlayers===1)}${chip('np',2,'2 joueurs',numPlayers===2)}`;
-  if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}${race?'<span style="width:12px"></span>'+chip('raceall',0,"Jusqu'au train",!raceAll)+chip('raceall',1,'Tous les boutons',raceAll):''}`;
+  if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}`;
   h+='</div>';
+  h+=`<h2>Pour finir le niveau</h2><div class="row">${chip('raceall',0,"Aller jusqu'au train",!raceAll)}${chip('raceall',1,'Trouver tous les boutons',raceAll)}</div>`;
   for(let pi=0;pi<numPlayers;pi++){
     h+=`<h2>${numPlayers===2?'Copain du joueur '+(pi+1):'Choisis ton copain'}</h2><div class="row">`
       +Object.keys(HEROES).map(id=>`<button class="hero${heroIds[pi]===id?' on':''}" data-act="hero" data-v="${id}" data-p="${pi}"><canvas width="120" height="144"></canvas>${HEROES[id].name}</button>`).join('')

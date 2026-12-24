@@ -6,7 +6,7 @@ const levelGot=()=>players.reduce((s,p)=>s+p.got,0);
 function addButton(p,x,y,src){
   if(src&&p.mode!==1&&!p.onGround) p.pend.push(src);   // attrapé en l'air : pas encore « en sécurité »
   p.got++; pBtn[p.i]++; sfx.coin(); part({x,y,vy:-6,g:.3,life:34,max:34,kind:'btn'});
-  if((allMode()?p.got:levelGot())===levelTotal){ part({x,y:y-24,vy:-.8,life:90,max:90,kind:'text',text:'Tous les boutons !'});
+  if(gotFor(p)===levelTotal){ part({x,y:y-24,vy:-.8,life:90,max:90,kind:'text',text:'Tous les boutons !'});
     if(p.mode===4){ if(race) p.lives++; else lives++; part({x,y:y-48,vy:-.8,life:90,max:90,kind:'text',text:'+1 vie'}); } }
 }
 function confetti(x,y){ const c=['#ef4b4b','#ffd23f','#3a86ff','#2ec27e','#ff6fb5']; part({x,y,vx:(Math.random()-.5)*8,vy:-Math.random()*8,g:.18,life:120,max:120,size:6,color:c[Math.random()*5|0],kind:'conf',rot:Math.random()*6}); }
@@ -118,7 +118,7 @@ function updPlayer(p){
   }
   if(p.need>0) p.need--;
   if(p.x+p.w>=goalX+14){
-    if(allMode()&&p.got<levelTotal){ p.x=goalX+14-p.w-.1; p.vx=Math.min(p.vx,0); if(!p.need) tone(220,.15,'triangle',.06); p.need=90; }   // il manque des boutons
+    if(needAll()&&gotFor(p)<levelTotal){ p.x=goalX+14-p.w-.1; p.vx=Math.min(p.vx,0); if(!p.need) tone(220,.15,'triangle',.06); p.need=90; }   // il manque des boutons
     else reachTrain(p);
   }
 }
@@ -499,7 +499,7 @@ function draw(){
       const got=levelGot(); banner(got===levelTotal?'Tous les boutons !':got+'/'+levelTotal+' boutons',VW/2,28,VH/2-20,a); }
     if(stateT>70){ ctx.font='600 16px Fredoka, sans-serif'; ctx.textAlign='right'; ctx.fillStyle='#ffffffcc'; ctx.fillText('Saute pour continuer',VW-16,VH-16); }
   }
-  if(state==='play'||state==='wait') players.forEach(p=>{ if(p.need>0&&!p.inTrain){ const cx=numPlayers===2?(order.indexOf(p)?VW*.75:VW*.25):VW/2, n=levelTotal-p.got; banner('Il te manque '+n+' bouton'+(n>1?'s':'')+' !',cx,30,VH/2+10); } });
+  if(state==='play'||state==='wait') players.forEach(p=>{ if(p.need>0&&!p.inTrain){ const cx=numPlayers===2?(order.indexOf(p)?VW*.75:VW*.25):VW/2, n=levelTotal-gotFor(p); banner((numPlayers===2&&!race?'Il vous manque ':'Il te manque ')+n+' bouton'+(n>1?'s':'')+' !',cx,30,VH/2+10); } });
   if(state==='wait') players.forEach(p=>{ const cx=order.indexOf(p)?VW*.75:VW*.25;
     if(p.inTrain) banner('Arrivé premier !',cx,32,VH/2-70);
     else { banner('Vite ! '+Math.ceil(waitT/60),cx,52,VH/2-70); banner('Le train va partir',cx,24,VH/2-24); } });

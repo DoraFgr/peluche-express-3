@@ -60,8 +60,8 @@ const sfx={
 };
 // Une musique par niveau : mélodie (notes MIDI, 0 = silence), basse (une note toutes les 4 cases), vitesse, sons
 const SONGS={
-  'Village de Noël':   {ms:215, w:'box', v:.13, bw:'bass', bell:true, drums:false,   // Jingle Bells (domaine public)
-    mel:[76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0,77,77,77,77,77,76,76,76,76,74,74,76,74,0,79,0], bass:[48,43,48,43,41,48,43,43]},
+  'Village de Noël':   {ms:220, w:'piano', v:.11, bw:'bass', bell:true,   // petite mélodie douce au coin du feu
+    mel:[72,0,0,69,70,0,67,0,69,0,0,65,67,0,0,0,65,67,69,0,72,0,70,69,67,0,64,0,65,0,0,0], bass:[41,41,46,46,48,48,41,41]},
   'Prairie aux boutons': {ms:160, w:'piano', v:.11, bw:'bass', drums:true,
     mel:[72,0,76,79,77,76,74,0,72,74,76,72,69,0,67,0,72,0,76,79,81,79,77,76,74,76,74,72,72,0,0,0], bass:[48,55,53,55,48,55,50,48]},
   'La Forêt':          {ms:190, w:'flute', v:.10, bw:'bass',

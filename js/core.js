@@ -15,8 +15,10 @@ function setCustom(url){ const im=new Image(); im.onload=()=>{customImg=im; if(s
 let state='menu', mode=4, levelIdx=0, lives=3, levelTotal=0;
 let numPlayers=store.get('pe_np')==='2'?2:1;
 let race=store.get('pe_race')==='1';
-let raceAll=store.get('pe_raceall')==='1';   // course 'Tous les boutons'
-const allMode=()=>race&&raceAll&&numPlayers===2;
+let raceAll=store.get('pe_raceall')==='1';   // 'Tous les boutons' : le train attend qu'on ait tous les boutons (1 joueur, Ensemble ou Course)
+const needAll=()=>raceAll;
+const allMode=()=>race&&raceAll&&numPlayers===2;   // en Course : chacun ses boutons
+const gotFor=p=>allMode()?p.got:levelGot();
 let raceModes=loadJSON('pe_racemodes',[1,4]); if(!Array.isArray(raceModes)||raceModes.length!==2) raceModes=[1,4];
 let heroIds=loadJSON('pe_heroes',['fox','bear']); if(!Array.isArray(heroIds)||heroIds.length!==2) heroIds=['fox','bear'];
 heroIds=heroIds.map((h,i)=>HEROES[h]?h:['fox','bear'][i]);  // "Ajouter un dessin" est retiré pour l'instant
