@@ -109,7 +109,7 @@ function updPlayer(p){
       // au-dessus du monstre : on tombait, et nos pieds étaient au-dessus de son haut (ou de sa moitié)
       const onTop=(falling||stomped)&&(b0<=e.y+10||p.y+p.h-e.y<16+Math.max(p.vy,0)||p.y+p.h<=e.y+e.h*.6);
       if(onTop){ e.dead=30; stomped=true; for(let i=0;i<6;i++) part({x:e.x+e.w/2,y:e.y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,g:.2,life:28,max:28,kind:'star',color:'#ffd23f'}); }
-      else if(p.inv<=0&&p.grace<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-6},{x:e.x+4,y:e.y+5,w:e.w-8,h:e.h-8})){ die(p,false); return; }
+      else if(!(p.inv>0)&&!(p.grace>0)&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-6},{x:e.x+4,y:e.y+5,w:e.w-8,h:e.h-8})){ die(p,false); return; }
     }
     if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.grace=12; sfx.stomp(); } }
   if(p.y>ROWS*TILE+30){
