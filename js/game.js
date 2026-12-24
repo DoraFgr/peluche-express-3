@@ -533,7 +533,7 @@ function draw(){
   if(state==='wait') players.forEach(p=>{ const cx=order.indexOf(p)?VW*.75:VW*.25;
     if(p.out) banner('Plus de vies !',cx,36,VH/2-70);
     else if(p.inTrain) banner(race?'Arrivé premier !':'Dans le train !',cx,32,VH/2-70);
-    else { banner('Vite ! '+Math.ceil(waitT/60),cx,52,VH/2-70); banner('Le train va partir',cx,24,VH/2-24); } });
+    else { banner('Vite ! '+Math.ceil(waitT/60),cx,32,VH/2-90); banner('Le train va partir',cx,18,VH/2-60); } });
   if(state!=='clear') players.forEach(p=>{ if(!p.dying) return; const t=p.mode===4?'Oups ! '+Math.max(0,(race?p.lives:lives)-1)+' vies':p.timeUp?'Temps écoulé !':'Oups !';
     if(numPlayers===1) banner(mode===4?t:'Oups ! On réessaie');
     else if(split) banner(t,order.indexOf(p)?VW*.75:VW*.25,32);
