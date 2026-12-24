@@ -19,8 +19,8 @@ function renderMenu(){
       +`</div>`;
     if(numPlayers===2&&race) h+=`<div class="row diff"><b>Difficulté :</b>${MODES.map(m=>chip('diff',m.n,`<span>${m.n}</span>${m.name}`,raceModes[pi]===m.n,pi)).join('')}</div>`;
   }
-  if(numPlayers===2&&race) h+=`<div class="row"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;
-  else h+=`<h2>Choisis un mode</h2><div class="modes">${MODES.map(m=>`<button class="mode" data-act="mode" data-v="${m.n}" data-p=""><b><span>${m.n}</span>${m.name}</b>${m.d}</button>`).join('')}</div>`;
+  if(!(numPlayers===2&&race)) h+=`<h2>Choisis un mode</h2><div class="modes">${MODES.map(m=>`<button class="mode${mode===m.n?' on':''}" data-act="mode" data-v="${m.n}" data-p=""><b><span>${m.n}</span>${m.name}</b>${m.d}</button>`).join('')}</div>`;
+  h+=`<div class="row"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;   // toujours là : on choisit, puis on part
   menuEl.innerHTML=h;
   menuEl.querySelectorAll('.hero').forEach(el=>{ const g=el.querySelector('canvas').getContext('2d'), id=el.dataset.v;
     if(id!=='custom'||customImg){ g.scale(3,3); drawHeroAt(id,SPR_PAD_X,SPR_PAD_Y,1,'stand',g); }
@@ -36,8 +36,8 @@ menuEl.addEventListener('click',e=>{
   else if(act==='hero') heroIds[p]=v;
   else if(act==='custom'){ if(customImg&&heroIds[p]!=='custom'){ e.preventDefault(); heroIds[p]='custom'; } else return; }
   else if(act==='diff') raceModes[p]=+v;
-  else if(act==='mode'){ save(); startGame(+v); return; }
-  else if(act==='go'){ save(); startGame(); return; }
+  else if(act==='mode') mode=+v;
+  else if(act==='go'){ save(); startGame(numPlayers===2&&race?undefined:mode); return; }
   save(); renderMenu();
 });
 menuEl.addEventListener('keydown',e=>{ const el=e.target; if(el.tagName==='LABEL'&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); const p=+el.dataset.p; if(customImg&&heroIds[p]!=='custom'){ heroIds[p]='custom'; save(); renderMenu(); } else el.querySelector('input').click(); } });
@@ -59,7 +59,7 @@ addEventListener('keydown',e=>{
   if((state==='menu'||msg.classList.contains('show'))&&e.target.tagName!=='INPUT'&&/^Arrow/.test(c)){ e.preventDefault();
     if(c==='ArrowUp') moveFocusV(-1); else if(c==='ArrowDown') moveFocusV(1); else moveFocus(c==='ArrowLeft'?-1:1); return; }
   if(!held.has(c)){
-    if(state==='menu'&&!(race&&numPlayers===2)&&/^(Digit|Numpad)[1-5]$/.test(c)&&e.target.tagName!=='INPUT'){ save(); startGame(+c.slice(-1)); }
+    if(state==='menu'&&!(race&&numPlayers===2)&&/^(Digit|Numpad)[1-5]$/.test(c)&&e.target.tagName!=='INPUT'){ mode=+c.slice(-1); renderMenu(); }
     else if(c==='KeyF'&&e.target.tagName!=='INPUT') goFullscreen();
     else if(c==='KeyP') togglePause();
     else if(c==='KeyM'){ muted=!muted; store.set('pe_mute',muted?'1':'0'); toast(muted?'Son coupé':'Son activé'); }

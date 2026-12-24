@@ -34,9 +34,10 @@ header p{margin:0;opacity:.9}
 .modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .mode[data-v="5"]{background:#2b2238;color:#fff}.mode[data-v="5"] b span{background:var(--acc);color:var(--ink)}
 .mode{background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:12px;text-align:left;cursor:pointer;font:15px/1.35 Fredoka,sans-serif;box-shadow:0 5px 0 #0003;min-height:44px}
+.mode.on{box-shadow:0 0 0 4px var(--red),0 5px 0 #0003;transform:translateY(-2px)}
 .mode b{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:4px}
 .mode b span{background:var(--red);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none}
-.go{font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 28px;min-height:52px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #0003}
+.go{margin-top:10px;font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 28px;min-height:52px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #0003}
 .mode:hover,.hero:hover,.chip:hover,.go:hover{filter:brightness(1.05)}
 .mode:active,.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
 button:focus-visible,label:focus-visible,.mode:focus,.hero:focus,.chip:focus,.btn:focus,.go:focus{outline:4px solid #fff;outline-offset:2px}
