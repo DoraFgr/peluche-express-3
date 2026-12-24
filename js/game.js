@@ -237,64 +237,6 @@ function drawTrees(cam,vw){
     for(let i=0;i<6;i++){ ctx.fillStyle=lc[(i+n)%4]; ctx.globalAlpha=.6+.4*Math.sin(T*.1+i+n); ctx.beginPath(); ctx.arc(cx-26+i*10+(i%2)*3,by-18-(i%3)*h*.25,3,0,7); ctx.fill(); }
     ctx.globalAlpha=1; ctx.fillStyle='#ffd23f'; ctx.beginPath(); for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*2/5, b=a+Math.PI/5, ty=by-10-2*h*.3-h*.45-2; ctx.lineTo(cx+Math.cos(a)*8,ty+Math.sin(a)*8); ctx.lineTo(cx+Math.cos(b)*3.5,ty+Math.sin(b)*3.5); } ctx.fill(); }
 }
-// la chambre la nuit : papier peint, fenêtres, lits, étagères, mobile d'étoiles
-function star5(x,y,r,col){ ctx.fillStyle=col; ctx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr2=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } ctx.closePath(); ctx.fill(); }
-function drawBedroom(cam,vw){
-  const floor=GROUND*TILE;
-  // papier peint : petites étoiles et points
-  const pw=64, po=(cam*.3)%pw;
-  for(let x=-po-pw;x<vw+pw;x+=pw) for(let y=24;y<floor-40;y+=64){ const sh=((y/64)|0)%2?pw/2:0; ctx.globalAlpha=.16; star5(x+sh,y,6,'#fff6d0'); ctx.fillStyle='#fff6d0'; ctx.fillRect(x+sh+30,y+30,3,3); }
-  ctx.globalAlpha=1;
-  // fenêtres sur la nuit, avec la lune et des rideaux
-  const ws=900, wo=(cam*.3)%ws;
-  for(let k=-1;k<vw/ws+2;k++){ const x=k*ws-wo+120, n=Math.floor(cam*.3/ws)+k;
-    rr(x-12,70,184,184,10,'#f2e6d0','#2b2238'); const sk=ctx.createLinearGradient(0,82,0,242); sk.addColorStop(0,'#141a44'); sk.addColorStop(1,'#3a3f86'); ctx.fillStyle=sk; ctx.fillRect(x,82,160,160);
-    ctx.fillStyle='#fff'; for(let i=0;i<14;i++){ const h=hash(n,i); ctx.globalAlpha=.5+.5*Math.sin(T*.05+i); ctx.fillRect(x+6+h%148,86+(h>>4)%120,2,2); } ctx.globalAlpha=1;
-    ctx.fillStyle='#fff6d0'; ctx.beginPath(); ctx.arc(x+112,124,20,0,7); ctx.fill(); ctx.fillStyle='#141a44'; ctx.beginPath(); ctx.arc(x+121,118,17,0,7); ctx.fill();
-    ctx.fillStyle='#f2e6d0'; ctx.fillRect(x+77,82,6,160); ctx.fillRect(x,159,160,6);
-    for(const s of [-1,1]){ ctx.fillStyle='#c76d7e'; ctx.beginPath(); const cx=s<0?x-14:x+174; ctx.moveTo(cx,62); ctx.quadraticCurveTo(cx+s*-34,160,cx+s*-8,270); ctx.lineTo(cx+s*18,270); ctx.lineTo(cx+s*18,62); ctx.fill(); }
-    ctx.fillStyle='#8a5a36'; ctx.fillRect(x-36,56,232,8); }
-  // étagères avec des jouets
-  const ss=1100, so=(cam*.35)%ss;
-  for(let k=-1;k<vw/ss+2;k++){ const x=k*ss-so+560, n=Math.floor(cam*.35/ss)+k;
-    ctx.fillStyle='#8a5a36'; ctx.fillRect(x,196,190,10); ctx.fillStyle='#6b4226'; ctx.fillRect(x+16,206,8,14); ctx.fillRect(x+166,206,8,14);
-    rr(x+12,164,32,32,5,'#d9605a','#00000055'); rr(x+48,172,24,24,5,'#5b8fd6','#00000055');
-    ctx.fillStyle='#e3b54e'; ctx.beginPath(); ctx.arc(x+96,180,16,0,7); ctx.fill(); ctx.fillStyle='#fff8'; ctx.beginPath(); ctx.arc(x+91,175,5,0,7); ctx.fill();
-    const bk=['#4fa97a','#9a83bf','#e39cbd','#5b8fd6']; for(let i=0;i<4;i++){ ctx.fillStyle=bk[(i+n)&3]; ctx.fillRect(x+124+i*14,158+(i%2)*6,12,38-(i%2)*6); } }
-  // mobile d'étoiles qui tourne doucement
-  const ms=1300, mo=(cam*.4)%ms;
-  for(let k=-1;k<vw/ms+2;k++){ const x=k*ms-mo+980;
-    ctx.strokeStyle='#e9dcc6'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,40); ctx.moveTo(x-60,46); ctx.quadraticCurveTo(x,30,x+60,46); ctx.stroke();
-    for(let i=0;i<4;i++){ const a=T*.01+i*Math.PI/2, ox=Math.cos(a)*60, len=30+i*14; ctx.globalAlpha=.6+.4*Math.abs(Math.sin(a));
-      ctx.beginPath(); ctx.moveTo(x+ox,42); ctx.lineTo(x+ox,42+len); ctx.stroke(); star5(x+ox,52+len,11,['#ffd23f','#fff6d0','#e39cbd','#9fc3e8'][i]); } ctx.globalAlpha=1; }
-  // lits avec une couverture à carreaux
-  const bs=1500, bo=(cam*.5)%bs;
-  for(let k=-1;k<vw/bs+2;k++){ const x=k*bs-bo+300;
-    rr(x,floor-150,26,150,8,'#8a5a36','#2b2238'); rr(x+300,floor-100,22,100,8,'#8a5a36','#2b2238');
-    rr(x+20,floor-84,290,44,10,'#f2e6d0','#2b2238'); rr(x+34,floor-108,80,34,14,'#ffffff','#2b2238');
-    rr(x+110,floor-90,200,56,12,'#5b8fd6','#2b2238'); ctx.fillStyle='#ffffff33'; for(let i=0;i<5;i++) ctx.fillRect(x+124+i*38,floor-88,14,52);
-    ctx.fillStyle='#6b4226'; ctx.fillRect(x+24,floor-36,8,36); ctx.fillRect(x+298,floor-36,8,36); }
-  // veilleuse : une petite lumière douce
-  const ls=1700, lo=(cam*.55)%ls;
-  for(let k=-1;k<vw/ls+2;k++){ const x=k*ls-lo+1150; const gl=ctx.createRadialGradient(x,floor-60,4,x,floor-60,90); gl.addColorStop(0,'#fff0b080'); gl.addColorStop(1,'#fff0b000'); ctx.fillStyle=gl; ctx.fillRect(x-90,floor-150,180,150);
-    rr(x-10,floor-40,20,40,4,'#e9dcc6','#2b2238'); ctx.fillStyle='#ffe9a0'; ctx.beginPath(); ctx.moveTo(x-24,floor-40); ctx.lineTo(x+24,floor-40); ctx.lineTo(x+14,floor-74); ctx.lineTo(x-14,floor-74); ctx.fill(); }
-  // plinthe
-  ctx.fillStyle='#e9dcc6'; ctx.fillRect(0,floor-14,vw,14); ctx.fillStyle='#c9b89c'; ctx.fillRect(0,floor-14,vw,3);
-}
-// le grand coffre à jouets, au bout du niveau (juste avant la gare)
-function drawToyChest(){
-  const x=goalX-250, fy=GROUND*TILE, w=130, h=78;
-  // jouets qui dépassent
-  ctx.fillStyle='#e3b54e'; ctx.beginPath(); ctx.arc(x+34,fy-h-8,18,0,7); ctx.fill();
-  rr(x+58,fy-h-30,30,30,5,'#5b8fd6','#00000055'); ctx.fillStyle='#fff'; ctx.font='700 18px Fredoka, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('A',x+73,fy-h-14);
-  star5(x+104,fy-h-16,16,'#ffd23f');
-  // couvercle ouvert
-  ctx.save(); ctx.translate(x+4,fy-h); ctx.rotate(-1.15); rr(0,-22,w-8,22,8,'#b07a4a','#2b2238'); ctx.restore();
-  // coffre
-  rr(x,fy-h,w,h,10,'#c48b57','#2b2238'); ctx.fillStyle='#a8743f'; ctx.fillRect(x+6,fy-h+30,w-12,6); ctx.fillRect(x+6,fy-h+56,w-12,6);
-  rr(x+w/2-12,fy-h+8,24,22,5,'#e3b54e','#2b2238'); ctx.fillStyle='#2b2238'; ctx.fillRect(x+w/2-2,fy-h+15,4,8);
-  star5(x+28,fy-h/2+6,9,'#fff6d0'); star5(x+w-28,fy-h/2+6,9,'#fff6d0');
-}
 function drawCandy(cam,vw){
   const span=230, off=(cam*.4)%span, cols=['#ff5fa8','#7a5cff','#3ccfcf','#ffb13d'];
   for(let k=-1;k<vw/span+2;k++){ const n=Math.floor((cam*.4)/span)+k, cx=k*span-off+80+(hash(n,5)%60), top=200+hash(n,9)%70;
@@ -352,7 +294,6 @@ const skyCache={};
 function drawBG(L,cam,vw){
   let g=skyCache[L.name]; if(!g){ g=ctx.createLinearGradient(0,0,0,VH); g.addColorStop(0,L.sky[0]); g.addColorStop(1,L.sky[1]); skyCache[L.name]=g; }
   ctx.fillStyle=g; ctx.fillRect(0,0,vw,VH);
-  if(L.bedroom){ drawBedroom(cam,vw); return; }
   const sx=vw-140;
   if(L.night){ ctx.fillStyle='#fff'; for(const [x,y,s,ph] of STARS){ ctx.globalAlpha=.5+.5*Math.sin(T*.05+ph); ctx.fillRect(((x-cam*.1)%(VW*2)+VW*2)%(VW*2),y,s,s); } ctx.globalAlpha=1;
     ctx.fillStyle='#fff6d0'; ctx.beginPath(); ctx.arc(sx,90,40,0,7); ctx.fill(); ctx.fillStyle=L.sky[0]; ctx.beginPath(); ctx.arc(sx+18,80,36,0,7); ctx.fill(); }
@@ -559,7 +500,6 @@ function drawView(L,vx,vw,cam,viewer){   // viewer : le joueur de cette moitié 
     if(mine&&(c==='o'||c==='?')&&mine.has(tx+','+ty)){ if(c==='o') continue; c='U'; }
     drawTile(c,tx,ty,L); }
   drawPlats(cam,vw);
-  if(L.bedroom) drawToyChest();
   drawTrain();
   // un joueur sans monstres (modes 1 et 2) ne voit pas les monstres de l'autre joueur
   if(!viewer||viewer.mode>=3) for(const e of enemies) if(e.alive&&e.x>cam-60&&e.x<cam+vw+60) (e.type==='w'?drawWalker:drawFlyer)(e);
