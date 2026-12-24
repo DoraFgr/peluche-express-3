@@ -24,6 +24,8 @@ header p{margin:0;opacity:.9}
 .stage.menu #menu{display:block}
 #menu h2{font-size:18px;margin:0 0 6px;text-shadow:0 2px 0 #0004}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.row.gorow{justify-content:center;margin:22px 0 8px}   /* « C'est parti ! » : bien séparé, au centre */
+.gorow .go{font-size:26px;padding:14px 44px}
 .hero{background:var(--card);color:var(--ink);border:4px solid transparent;border-radius:14px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:600 15px Fredoka,sans-serif;min-width:84px;min-height:44px}
 .hero canvas{width:54px;height:65px}
 .hero.on,.chip.on{border-color:var(--red);transform:translateY(-2px)}
@@ -37,7 +39,7 @@ header p{margin:0;opacity:.9}
 .mode.on{box-shadow:0 0 0 4px var(--red),0 5px 0 #0003;transform:translateY(-2px)}
 .mode b{display:flex;align-items:center;gap:8px;font-size:20px;margin-bottom:4px}
 .mode b span{background:var(--red);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none}
-.go{margin-top:10px;font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 28px;min-height:52px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #0003}
+.go{font:700 22px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 28px;min-height:52px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #0003}
 .mode:hover,.hero:hover,.chip:hover,.go:hover{filter:brightness(1.05)}
 .mode:active,.go:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
 button:focus-visible,label:focus-visible,.mode:focus,.hero:focus,.chip:focus,.btn:focus,.go:focus{outline:4px solid #fff;outline-offset:2px}

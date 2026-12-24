@@ -20,7 +20,7 @@ function renderMenu(){
     if(numPlayers===2&&race) h+=`<div class="row diff"><b>Difficulté :</b>${MODES.map(m=>chip('diff',m.n,`<span>${m.n}</span>${m.name}`,raceModes[pi]===m.n,pi)).join('')}</div>`;
   }
   if(!(numPlayers===2&&race)) h+=`<h2>Choisis un mode</h2><div class="modes">${MODES.map(m=>`<button class="mode${mode===m.n?' on':''}" data-act="mode" data-v="${m.n}" data-p=""><b><span>${m.n}</span>${m.name}</b>${m.d}</button>`).join('')}</div>`;
-  h+=`<div class="row"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;   // toujours là : on choisit, puis on part
+  h+=`<div class="row gorow"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;   // toujours là : on choisit, puis on part
   menuEl.innerHTML=h;
   menuEl.querySelectorAll('.hero').forEach(el=>{ const g=el.querySelector('canvas').getContext('2d'), id=el.dataset.v;
     if(id!=='custom'||customImg){ g.scale(3,3); drawHeroAt(id,SPR_PAD_X,SPR_PAD_Y,1,'stand',g); }
