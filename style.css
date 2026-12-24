@@ -50,6 +50,9 @@ button:focus-visible,label:focus-visible,.mode:focus,.hero:focus,.chip:focus,.bt
 #msg p{margin:0 0 14px}
 .btn{font:600 17px Fredoka,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:44px;margin:4px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 4px 0 #0003}
 .btn.alt{background:#5a4f78}
+#msgB .btn:focus{outline:4px solid var(--ink);outline-offset:3px;transform:scale(1.1)}
+#msgB:has(.btn:focus) .btn:not(:focus){opacity:.5}   /* la pause : on voit bien le bouton choisi */
+#msgB .btn{transition:transform .12s,opacity .12s}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#1d1630dd;padding:6px 14px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.show{opacity:1}
 .keys{margin-top:16px;opacity:.92;font-size:15px;display:grid;gap:4px}
