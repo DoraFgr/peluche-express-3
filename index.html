@@ -342,14 +342,31 @@ function loadLevel(i,showEnemies){
   for(const [x,y,s,h=1] of L.stuff) for(let r=0;r<h;r++) [...s].forEach((ch,k)=>{
     const tx=x+k, ty=y+r; if(ch===' '||tx>=W||ty>=ROWS) return;
     if(ch==='M'||ch==='V'){ if(r===0) plats.push({x:tx*TILE,y:ty*TILE+2,w:96,h:14,bx:tx*TILE,by:ty*TILE+2,axis:ch==='M'?'h':'v',ph:tx*.7,dx:0,dy:0}); return; }
-    if(ch==='w'||ch==='f'){ if(r===0&&withEnemies){ enemies.push(makeEnemy(ch,tx,ty));
-      if(hard) for(const k of [1,2]){ const e2=makeEnemy(ch,tx,ty); if(ch==='w'){ e2.x+=18*k; e2.dir=k===1?1:-1; } else { e2.ph+=k*2.1; e2.by-=40*k; } enemies.push(e2); } } }
+    if(ch==='w'||ch==='f'){ if(r===0&&withEnemies){ enemies.push(makeEnemy(ch,tx,ty)); } }
     else { grid[ty][tx]=ch; if(ch==='?'||ch==='o') levelTotal++; }
   });
+  if(hard) addExtremeMonsters(L);
   enemies.forEach(e=>e.home={x:e.x,y:e.y,bx:e.bx,by:e.by,ph:e.ph,dir:e.dir});
   goalX=(L.width-10)*TILE; trainX=0; prevTrainX=0;
   parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=numPlayers===2; sharedCam=0; raceWinner=-1;
   buildLayer(L);
+}
+// Extrême : on mélange les monstres au lieu de juste les copier
+function addExtremeMonsters(L){
+  const groundOK=tx=>tile(tx,GROUND)==='#'&&tile(tx,GROUND-1)===' ';
+  const extra=[];
+  for(const e of enemies){ const tx=Math.floor(e.x/TILE);
+    if(e.type==='w'){
+      const w=makeEnemy('w',tx,GROUND-1); w.x=e.x+20; w.y=e.y; w.dir=1; extra.push(w);           // un 2e marcheur à côté
+      const f=makeEnemy('f',tx,6+(tx%3)); f.ph+=1.5; extra.push(f);                                 // une abeille au-dessus
+    } else {
+      const f=makeEnemy('f',tx,Math.floor(e.by/TILE)); f.ph+=Math.PI; f.by-=48; extra.push(f);      // une 2e abeille
+      for(const d of [0,1,-1,2,-2]) if(groundOK(tx+d)){ extra.push(makeEnemy('w',tx+d,GROUND-1)); break; }  // un marcheur en dessous
+    }
+  }
+  enemies.push(...extra);
+  // les longs passages vides reçoivent une abeille
+  for(let x=14;x<L.width-16;x+=10) if(!enemies.some(e=>Math.abs(e.x/TILE-x)<6)) enemies.push(makeEnemy('f',x,6+(x%3)));
 }
 function makeEnemy(t,tx,ty){
   return t==='w' ? {type:'w',x:tx*TILE+3,y:ty*TILE+8,w:26,h:24,vx:0,vy:0,dir:-1,alive:true,dead:0}
