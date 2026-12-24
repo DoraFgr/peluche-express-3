@@ -1,0 +1,82 @@
+// Peluche Express 3 : le menu et le démarrage
+/* ---------- menus ---------- */
+function showMsg(t,txt,btns,img){ msg.classList.toggle('end',!!img); if(img) document.getElementById('msgI').src=img; document.getElementById('msgT').textContent=t; document.getElementById('msgP').textContent=txt;
+  const b=document.getElementById('msgB'); b.innerHTML=''; btns.forEach(([label,fn,alt])=>{ const e=document.createElement('button'); e.className='btn'+(alt?' alt':''); e.textContent=label; e.onclick=()=>{audio();fn();}; b.appendChild(e); });
+  msg.classList.add('show'); b.firstChild?.focus(); }
+function hideMsg(){ msg.classList.remove('show'); }
+function save(){ store.set('pe_heroes',JSON.stringify(heroIds)); store.set('pe_np',String(numPlayers)); store.set('pe_race',race?'1':'0'); store.set('pe_raceall',raceAll?'1':'0'); store.set('pe_racemodes',JSON.stringify(raceModes)); }
+const chip=(act,v,label,on,p='')=>`<button class="chip${on?' on':''}" data-act="${act}" data-v="${v}" data-p="${p}">${label}</button>`;
+function renderMenu(){
+  const sig=el=>el&&el.dataset?el.dataset.act+'|'+el.dataset.v+'|'+el.dataset.p:'';
+  const was=sig(document.activeElement);
+  let h=`<h2>Joueurs</h2><div class="row">${chip('np',1,'1 joueur',numPlayers===1)}${chip('np',2,'2 joueurs',numPlayers===2)}`;
+  if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}${race?'<span style="width:12px"></span>'+chip('raceall',0,"Jusqu'au train",!raceAll)+chip('raceall',1,'Tous les boutons',raceAll):''}`;
+  h+='</div>';
+  for(let pi=0;pi<numPlayers;pi++){
+    h+=`<h2>${numPlayers===2?'Copain du joueur '+(pi+1):'Choisis ton copain'}</h2><div class="row">`
+      +Object.keys(HEROES).map(id=>`<button class="hero${heroIds[pi]===id?' on':''}" data-act="hero" data-v="${id}" data-p="${pi}"><canvas width="120" height="144"></canvas>${HEROES[id].name}</button>`).join('')
+      +`</div>`;
+    if(numPlayers===2&&race) h+=`<div class="row diff"><b>Difficulté :</b>${MODES.map(m=>chip('diff',m.n,`<span>${m.n}</span>${m.name}`,raceModes[pi]===m.n,pi)).join('')}</div>`;
+  }
+  if(numPlayers===2&&race) h+=`<div class="row"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;
+  else h+=`<h2>Choisis un mode</h2><div class="modes">${MODES.map(m=>`<button class="mode" data-act="mode" data-v="${m.n}" data-p=""><b><span>${m.n}</span>${m.name}</b>${m.d}</button>`).join('')}</div>`;
+  menuEl.innerHTML=h;
+  menuEl.querySelectorAll('.hero').forEach(el=>{ const g=el.querySelector('canvas').getContext('2d'), id=el.dataset.v;
+    if(id!=='custom'||customImg){ g.scale(3,3); drawHeroAt(id,SPR_PAD_X,SPR_PAD_Y,1,'stand',g); }
+    else { g.fillStyle='#ef4b4b'; g.font='700 26px Fredoka, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('+',16,17); } });
+  if(was) [...menuEl.querySelectorAll('[data-act]')].find(el=>sig(el)===was)?.focus();
+}
+menuEl.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if(!el||e.target.tagName==='INPUT') return;
+  const act=el.dataset.act, v=el.dataset.v, p=+el.dataset.p;
+  if(act==='np'){ numPlayers=+v; players=[]; loadLevel(startLvl,true); }
+  else if(act==='race') race=v==='1';
+  else if(act==='raceall') raceAll=v==='1';
+  else if(act==='hero') heroIds[p]=v;
+  else if(act==='custom'){ if(customImg&&heroIds[p]!=='custom'){ e.preventDefault(); heroIds[p]='custom'; } else return; }
+  else if(act==='diff') raceModes[p]=+v;
+  else if(act==='mode'){ save(); startGame(+v); return; }
+  else if(act==='go'){ save(); startGame(); return; }
+  save(); renderMenu();
+});
+menuEl.addEventListener('keydown',e=>{ const el=e.target; if(el.tagName==='LABEL'&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); const p=+el.dataset.p; if(customImg&&heroIds[p]!=='custom'){ heroIds[p]='custom'; save(); renderMenu(); } else el.querySelector('input').click(); } });
+menuEl.addEventListener('change',e=>{
+  const inp=e.target; if(inp.type!=='file') return; const f=inp.files[0], pi=+inp.dataset.p; if(!f) return;
+  const im=new Image(); im.onload=()=>{
+    const c=document.createElement('canvas'), s=Math.min(1,64/Math.max(im.width,im.height)); c.width=Math.max(1,Math.round(im.width*s)); c.height=Math.max(1,Math.round(im.height*s));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); const url=c.toDataURL('image/png'); store.set('pe_custom',url); heroIds[pi]='custom'; save(); URL.revokeObjectURL(im.src); setCustom(url); };
+  im.src=URL.createObjectURL(f);
+});
+
+/* ---------- clavier & tactile ---------- */
+const GAMEKEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'];
+addEventListener('keydown',e=>{
+  audio(); const c=e.code;
+  if(state!=='menu'&&!msg.classList.contains('show')&&GAMEKEYS.includes(c)) e.preventDefault();
+  if(!held.has(c)){
+    if(state==='menu'&&!(race&&numPlayers===2)&&/^(Digit|Numpad)[1-5]$/.test(c)&&e.target.tagName!=='INPUT'){ save(); startGame(+c.slice(-1)); }
+    else if(c==='KeyF'&&e.target.tagName!=='INPUT') goFullscreen();
+    else if(c==='KeyP') togglePause();
+    else if(c==='KeyM'){ muted=!muted; store.set('pe_mute',muted?'1':'0'); toast(muted?'Son coupé':'Son activé'); }
+    else if(c==='Escape'&&state!=='menu') showMenu();
+  }
+  held.add(c); tapped.add(c);
+});
+addEventListener('keyup',e=>held.delete(e.code));
+addEventListener('blur',()=>held.clear());
+addEventListener('pointerdown',audio);
+document.querySelectorAll('#pad button').forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); audio(); touch[k]=true; b.setPointerCapture?.(e.pointerId); });
+  const off=()=>{ touch[k]=false; };
+  b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+
+/* ---------- démarrage ---------- */
+const savedCustom=store.get('pe_custom'); if(savedCustom) setCustom(savedCustom);
+document.getElementById('fs').onclick=()=>{ audio(); goFullscreen(); };
+document.addEventListener('fullscreenchange',()=>{ document.getElementById('fs').textContent=document.fullscreenElement?'Quitter le plein écran':'Plein écran'; });
+const stageRO=new ResizeObserver(resize); stageRO.observe(stage);
+showMenu();
+requestAnimationFrame(t=>{ last=t; loop(t); });
