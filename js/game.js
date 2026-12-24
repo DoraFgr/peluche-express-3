@@ -1,3 +1,4 @@
+const END_IMG='images/fin.png';   // l'image de fin (comme dans Peluche Express 1)
 // Peluche Express 3 : le jeu : déroulement, monstres, train, caméra, dessin, boucle
 /* ---------- particules ---------- */
 function part(o){ parts.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,life:30,max:30,size:4,color:'#fff',kind:'dot'},o)); }
@@ -63,8 +64,8 @@ function nextLevel(){
   const total=pBtn[0]+pBtn[1];
   if(race&&numPlayers===2){
     const w=wins[0]===wins[1]?'Égalité !':'Le joueur '+(wins[0]>wins[1]?1:2)+' gagne la course !';
-    showMsg(w,'Victoires : J1 '+wins[0]+' · J2 '+wins[1]+'. Boutons : J1 '+pBtn[0]+' · J2 '+pBtn[1]+' sur '+allTotal+'.',[['Rejouer',showMenu]],'images/fin.png');
-  } else showMsg('Bravo !','Les '+LEVELS.length+' niveaux sont finis ! '+total+' boutons trouvés sur '+allTotal+'. Le petit train est rentré !',[['Rejouer',showMenu]],'images/fin.png');
+    showMsg(w,'Victoires : J1 '+wins[0]+' · J2 '+wins[1]+'. Boutons : J1 '+pBtn[0]+' · J2 '+pBtn[1]+' sur '+allTotal+'.',[['Rejouer',showMenu]],END_IMG);
+  } else showMsg('Bravo !','Les '+LEVELS.length+' niveaux sont finis ! '+total+' boutons trouvés sur '+allTotal+'. Le petit train est rentré !',[['Rejouer',showMenu]],END_IMG);
 }
 let pausedFrom='play';
 function togglePause(){ if(state==='play'||state==='wait'){ pausedFrom=state; state='pause'; showMsg('Pause','Petite pause.',[['Continuer',togglePause],['Menu',showMenu,1]]); } else if(state==='pause'){ state=pausedFrom; hideMsg(); document.activeElement?.blur?.(); } }
