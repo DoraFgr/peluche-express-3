@@ -328,7 +328,7 @@ const touch={l:false,r:false,j:false,run:false};
 const viewW=()=>numPlayers===2&&split?VW/2:VW;
 const modeOf=i=>race&&numPlayers===2?raceModes[i]:mode;
 
-function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,taken:new Set(),need:0,lives:3,time:EXTREME_TIME*60,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
+function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,pend:[],taken:new Set(),need:0,lives:3,time:EXTREME_TIME*60,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
 
 function loadLevel(i,showEnemies){
   levelIdx=i; const L=LEVELS[i]; W=L.width+TRACK;
@@ -518,7 +518,8 @@ let toastT=0; function toast(t){ const el=document.getElementById('toast'); el.t
 function part(o){ parts.push(Object.assign({x:0,y:0,vx:0,vy:0,g:0,life:30,max:30,size:4,color:'#fff',kind:'dot'},o)); }
 function puff(x,y,n,color){ for(let i=0;i<n;i++) part({x,y,vx:(Math.random()-.5)*4,vy:-Math.random()*2.5,life:24,max:24,size:3+Math.random()*4,color}); }
 const levelGot=()=>players.reduce((s,p)=>s+p.got,0);
-function addButton(p,x,y){
+function addButton(p,x,y,src){
+  if(src&&p.mode!==1&&!p.onGround) p.pend.push(src);   // attrapé en l'air : pas encore « en sécurité »
   p.got++; pBtn[p.i]++; sfx.coin(); part({x,y,vy:-6,g:.3,life:34,max:34,kind:'btn'});
   if((allMode()?p.got:levelGot())===levelTotal){ part({x,y:y-24,vy:-.8,life:90,max:90,kind:'text',text:'Tous les boutons !'});
     if(p.mode===4){ if(race) p.lives++; else lives++; part({x,y:y-48,vy:-.8,life:90,max:90,kind:'text',text:'+1 vie'}); } }
@@ -535,7 +536,14 @@ function startGame(m){
   hideMsg(); stage.classList.remove('menu'); loadLevel(Math.min(startLvl,unlocked)); state='play'; document.activeElement?.blur?.();
 }
 function showMenu(){ state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu(); }
-function die(p,fromFall){ if(p.dying||p.inTrain) return; p.dying=fromFall?55:85; p.vy=fromFall?0:-9; p.vx=0; sfx.hurt(); rumble(p.i); }
+// bouton pas sécurisé : il retourne à sa place
+function dropPending(p){
+  for(const b of p.pend){ p.got--; pBtn[p.i]--;
+    if(allMode()) p.taken.delete(b.tx+','+b.ty); else grid[b.ty][b.tx]=b.c;
+    puff(b.tx*TILE+16,b.ty*TILE+16,8,'#ffd23f'); }
+  p.pend=[];
+}
+function die(p,fromFall){ if(p.dying||p.inTrain) return; dropPending(p); p.dying=fromFall?55:85; p.vy=fromFall?0:-9; p.vx=0; sfx.hurt(); rumble(p.i); }
 function respawnAtStart(p){ Object.assign(p,{x:(3+p.i*1.5)*TILE,y:GROUND*TILE-30,vx:0,vy:0,dying:0,inv:120,time:EXTREME_TIME*60,timeUp:false}); p.px=p.x; p.py=p.y; p.safe={x:p.x,y:p.y}; puff(p.x+11,p.y+15,12,'#fff'); }
 function afterDeath(p){
   if(race&&numPlayers===2){
@@ -552,6 +560,7 @@ function afterDeath(p){
 const RACE_WAIT=15;   // secondes laissées au 2e joueur en mode Course
 let waitT=0;
 function reachTrain(p){
+  p.pend=[];
   if(!(race&&numPlayers===2)){ startClear(p); return; }
   p.inTrain=true; p.dying=0;
   if(state==='play'){ state='wait'; waitT=RACE_WAIT*60; raceWinner=p.i; wins[p.i]++; sfx.clear(); for(let i=0;i<30;i++) confetti(goalX+60,GROUND*TILE-120); }
@@ -603,10 +612,11 @@ function updPlayer(p){
   if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE); for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++) if(tile(tx,ty)==='^'){ p.vy=-PILLOW; p.onGround=false; sfx.boing(); bumps[tx+','+ty]=12; break; } }
   for(let ty=Math.floor(p.y/TILE);ty<=Math.floor((p.y+p.h-1)/TILE);ty++) for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++)
     if(tile(tx,ty)==='o'){ const k=tx+','+ty;
-      if(allMode()){ if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE+16); } }
-      else { grid[ty][tx]=' '; addButton(p,tx*TILE+16,ty*TILE+16); } }
+      if(allMode()){ if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE+16,{tx,ty,c:'o'}); } }
+      else { grid[ty][tx]=' '; addButton(p,tx*TILE+16,ty*TILE+16,{tx,ty,c:'o'}); } }
   if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE), a=Math.floor(p.x/TILE), b=Math.floor((p.x+p.w-1)/TILE); if(solid(a,ty)&&solid(b,ty)&&tile(a,ty)!=='^'&&tile(b,ty)!=='^') p.safe={x:p.x,y:p.y}; }
   if(p.inv>0) p.inv--;
+  if(p.onGround&&p.pend.length) p.pend=[];   // posé sur le sol : les boutons sont gagnés
   // monstres : seulement pour les joueurs en mode 3, 4 ou 5
   if(p.grace>0) p.grace--;
   if(p.mode>=3){ const falling=p.vy>0||p.grace>0; let stomped=false;
@@ -618,7 +628,7 @@ function updPlayer(p){
     }
     if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.grace=12; sfx.stomp(); } }
   if(p.y>ROWS*TILE+30){
-    if(p.mode<=2){ p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
+    if(p.mode<=2){ dropPending(p); p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
     else { die(p,true); return; }
   }
   if(p.need>0) p.need--;
@@ -629,8 +639,8 @@ function updPlayer(p){
 }
 function hitBlock(p,tx,ty){
   const c=grid[ty][tx];
-  if(c==='?'&&allMode()){ const k=tx+','+ty; bumps[k]=10; if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE-6); } else sfx.bump(); }
-  else if(c==='?'){ grid[ty][tx]='U'; bumps[tx+','+ty]=10; addButton(p,tx*TILE+16,ty*TILE-6); }
+  if(c==='?'&&allMode()){ const k=tx+','+ty; bumps[k]=10; if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE-6,{tx,ty,c:'?'}); } else sfx.bump(); }
+  else if(c==='?'){ grid[ty][tx]='U'; bumps[tx+','+ty]=10; addButton(p,tx*TILE+16,ty*TILE-6,{tx,ty,c:'?'}); }
   else if(c==='B'){ bumps[tx+','+ty]=10; sfx.bump(); }
   else sfx.bump();
   for(const e of enemies) if(e.alive&&!e.dead&&e.type==='w'&&Math.abs(e.x+e.w/2-(tx*TILE+16))<26&&Math.abs(e.y+e.h-ty*TILE)<6){ e.dead=30; sfx.stomp(); }
