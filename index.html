@@ -341,7 +341,7 @@ function loadLevel(i,showEnemies){
     else { grid[ty][tx]=ch; if(ch==='?'||ch==='o') levelTotal++; }
   });
   goalX=(L.width-10)*TILE; trainX=0; prevTrainX=0;
-  parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=race&&numPlayers===2; sharedCam=0; raceWinner=-1;
+  parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=numPlayers===2; sharedCam=0; raceWinner=-1;
   buildLayer(L);
 }
 function makeEnemy(t,tx,ty){
@@ -497,7 +497,6 @@ function afterDeath(p){
   else respawnAtStart(p);
 }
 function startClear(winner){
-  if(split){ split=false; sharedCam=Math.min(...players.map(p=>p.cam)); }
   state='clear'; stateT=0; trainX=0; prevTrainX=0; allTotal+=levelTotal;
   if(race&&numPlayers===2){ raceWinner=winner.i; wins[winner.i]++; }
   players.forEach(p=>{p.inTrain=true;p.dying=0;}); sfx.clear();
@@ -588,9 +587,7 @@ function updCameras(){
   const clamp=(c,vw)=>Math.max(0,Math.min(c,W*TILE-vw));
   if(numPlayers===2){
     const [a,b]=players, d=Math.abs(a.x-b.x);
-    if(race){ split=true; }   // en course : toujours écran partagé, J1 à gauche, J2 à droite
-    else if(!split&&d>VW-260) split=true;
-    else if(split&&d<VW/2-60){ split=false; sharedCam=Math.min(a.cam,b.cam); }
+    split=true;   // 2 joueurs : toujours écran partagé, J1 à gauche, J2 à droite
     if(!split){ const t=(a.x+b.x)/2+11-VW/2; sharedCam=clamp(sharedCam+(t-sharedCam)*.15,VW); a.cam=b.cam=sharedCam; return; }
   }
   const vw=viewW();
@@ -605,7 +602,7 @@ function updTrain(){
   if(T%Math.max(3,Math.round(9-speed))===0) part({x:goalX+trainX+151,y:GROUND*TILE-70,vx:-speed*.5-.5,vy:-1.4-Math.random(),life:70,max:70,size:9+Math.random()*5,color:'#ffffffd0'});
   if(stateT===200) sfx.whistle();
   updParts(); updEnemies();
-  const vw=VW, t=goalX+trainX+90-vw*.5;
+  const vw=viewW(), t=goalX+trainX+90-vw*.5;
   for(const p of players) p.cam=Math.max(0,Math.min(p.cam+(t-p.cam)*.06,W*TILE-vw));
   readInputs();
   if(stateT>70&&players.some(p=>p.jumpEdge)) { nextLevel(); return; }
@@ -909,7 +906,7 @@ function draw(){
   main.setTransform(scale,0,0,scale,0,0); main.imageSmoothingEnabled=false;
   if(state==='menu'){ drawView(L,0,VW,menuCam); return; }
   let order=players;
-  if(numPlayers===2&&split){ order=race||players[0].x<=players[1].x?[players[0],players[1]]:[players[1],players[0]];
+  if(numPlayers===2&&split){ order=true?[players[0],players[1]]:[players[1],players[0]];
     drawView(L,0,VW/2,order[0].cam); drawView(L,VW/2,VW/2,order[1].cam); ctx.fillStyle='#1d1630'; ctx.fillRect(VW/2-3,0,6,VH); }
   else drawView(L,0,VW,players[0].cam);
   drawHUD(L);
