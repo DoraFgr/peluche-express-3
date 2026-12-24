@@ -295,7 +295,7 @@ function drawBG(L,cam,vw){
   if(L.snow){ ctx.fillStyle='#fff'; for(const [x,y,s,ph] of STARS){ const fy=(y*2+T*(.6+s*.35))%VH, fx=((x+Math.sin(T*.02+ph)*20-cam*.35)%vw+vw)%vw; ctx.globalAlpha=.8; ctx.beginPath(); ctx.arc(fx,fy,s+.5,0,7); ctx.fill(); } ctx.globalAlpha=1; }
 }
 function hash(a,b){ return (((a*73856093)^(b*19349663))>>>0)%100000; }
-const BLOCK_COL=['#ef4b4b','#3a86ff','#ffbe0b','#2ec27e'];
+const BLOCK_COL=['#d9605a','#5b8fd6','#e3b54e','#4fa97a'];   // cubes en jouet, couleurs douces
 function drawTile(c,tx,ty,L){
   const x=tx*TILE, b=bumps[tx+','+ty]||0, y=ty*TILE-(c==='^'?0:Math.sin(b/10*Math.PI)*8);
   if(c==='#'){

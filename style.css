@@ -1,4 +1,5 @@
-:root{color-scheme:light dark;--bg:light-dark(#2f6fe0,#132f66);--ink:#1d1630;--card:#fffaf0;--acc:#ffd23f;--red:#ef4b4b}
+:root{--douceur:.85;   /* filtre sur tout le jeu : 1 = couleurs normales, plus petit = plus doux (ex. .7) */
+color-scheme:light dark;--bg:light-dark(#3d5f96,#1b2c52);--ink:#1d1630;--card:#fffaf0;--acc:#eac45f;--red:#d9605a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -11,8 +12,8 @@ body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Fredoka,system-ui,sa
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:.5px;text-shadow:0 4px 0 #0003}
 header p{margin:0;opacity:.9}
-.stage{position:relative;aspect-ratio:2/1;border:6px solid var(--acc);border-radius:20px;overflow:hidden;background:#7fd0ff;box-shadow:0 10px 0 #0003}
-#game{display:block;width:100%;height:100%}
+.stage{position:relative;aspect-ratio:2/1;border:6px solid var(--acc);border-radius:20px;overflow:hidden;background:#9cc6dd;box-shadow:0 10px 0 #0003}
+#game{display:block;width:100%;height:100%;filter:saturate(var(--douceur)) brightness(.97)}
 .stage.menu{aspect-ratio:auto;min-height:min(480px,50vw)}
 .stage.menu #game{position:absolute;inset:0;object-fit:cover}
 #menu{position:relative;padding:16px 20px;display:none;background:#1d163066}
