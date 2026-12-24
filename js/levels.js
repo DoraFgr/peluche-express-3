@@ -103,7 +103,7 @@ const MODES = [
   {n:1, name:'Vol',           d:'Saute, puis garde le saut appuyé pour planer tout doucement. Pas de monstres. Si tu tombes dans un trou, tu reviens tout de suite.'},
   {n:2, name:'Sans monstres', d:'Saut normal, pas de monstres. Si tu tombes dans un trou, tu reviens là où tu étais.'},
   {n:3, name:'Monstres',      d:'Les monstres sont là. Touché ou tombé : retour au début du niveau. Essais illimités.'},
-  {n:4, name:'Classique',     d:'Monstres, trous et 3 vies chacun. Plus de vies : la partie est finie.'},
+  {n:4, name:'Classique',     d:'Monstres, trous et 3 vies chacun. Plus de vies : la partie est finie (en Course : tu attends le prochain niveau).'},
   {n:5, name:'Extrême',       d:'Pour les vrais pros : 3 fois plus de monstres, très rapides, qui sautent, reviennent et te poursuivent. 90 secondes par niveau, une seule vie.'},
 ];
 const EXTREME_TIME=90;  // secondes par niveau en mode Extrême
