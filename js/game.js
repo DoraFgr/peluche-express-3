@@ -90,6 +90,7 @@ function updPlayer(p){
   const wasAir=!p.onGround, fallV=p.vy;
   p.walk+=Math.abs(p.vx);
   moveX(p); const b0=p.y+p.h; moveY(p);
+  if(p.y<6){ p.y=6; if(p.vy<0) p.vy=0; }   // plafond : on ne sort pas par le haut de l'écran
   // plateformes qui bougent : on peut atterrir dessus par le haut
   if(!p.onGround&&p.vy>=0) for(const pl of plats) if(p.x+p.w>pl.x+3&&p.x<pl.x+pl.w-3&&b0<=pl.y+2&&p.y+p.h>=pl.y){ p.y=pl.y-p.h; p.vy=0; p.onGround=true; p.onPlat=pl; break; }
   if(p.onGround&&wasAir&&fallV>7) puff(p.x+p.w/2,p.y+p.h,5,'#ffffffaa');
