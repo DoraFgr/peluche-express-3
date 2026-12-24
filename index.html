@@ -518,7 +518,8 @@ function updPlayer(p){
   if(p.inTrain) return;
   if(p.dying){ p.vy+=.5; p.y+=p.vy; if(--p.dying<=0) afterDeath(p); return; }
   if(p.onPlat){ p.x+=p.onPlat.dx; p.y+=p.onPlat.dy; } p.onPlat=null;
-  if(p.mode===5){ p.time--; if(p.time===600) toast('Plus que 10 secondes !'); if(p.time<=0){ p.timeUp=true; die(p,false); return; } }
+  if(p.mode===5&&!(race&&numPlayers===2)){ p.time--;   // pas de chrono en mode Course
+ if(p.time===600) toast('Plus que 10 secondes !'); if(p.time<=0){ p.timeUp=true; die(p,false); return; } }
   const I=p.inp, fly=p.mode===1, max=I.run?RUN:WALK, ice=LEVELS[levelIdx].ice&&p.onGround, acc=ice?.2:p.onGround?.55:.4;
   if(I.l&&!I.r){ p.vx=Math.max(p.vx-acc,-max); p.face=-1; }
   else if(I.r&&!I.l){ p.vx=Math.min(p.vx+acc,max); p.face=1; }
@@ -876,7 +877,7 @@ function drawHUD(L){
   const lvl=(levelIdx+1)+' · '+L.name;
   if(race&&numPlayers===2){
     pill([{t:lvl},{t:'Course '+wins[0]+' - '+wins[1],c:'#ffd23f'}],VW/2,10,'c');
-    players.forEach((p,i)=>{ const it=[{t:'J'+(i+1),c:i?'#7fb4ff':'#ff8a8a'},{t:MODES[p.mode-1].name},{btn:true},{t:p.got+'/'+levelTotal}]; if(p.mode===4) it.push({hearts:p.lives}); if(p.mode===5) it.push(timeItem(p));
+    players.forEach((p,i)=>{ const it=[{t:'J'+(i+1),c:i?'#7fb4ff':'#ff8a8a'},{t:MODES[p.mode-1].name},{btn:true},{t:p.got+'/'+levelTotal}]; if(p.mode===4) it.push({hearts:p.lives});
       pill(it,i?VW-12:12,52,i?'r':'l'); });
     return;
   }
