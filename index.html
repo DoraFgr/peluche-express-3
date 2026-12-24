@@ -313,6 +313,8 @@ function setCustom(url){ const im=new Image(); im.onload=()=>{customImg=im; if(s
 let state='menu', mode=4, levelIdx=0, lives=3, levelTotal=0;
 let numPlayers=store.get('pe_np')==='2'?2:1;
 let race=store.get('pe_race')==='1';
+let raceAll=store.get('pe_raceall')==='1';   // course 'Tous les boutons'
+const allMode=()=>race&&raceAll&&numPlayers===2;
 let raceModes=loadJSON('pe_racemodes',[1,4]); if(!Array.isArray(raceModes)||raceModes.length!==2) raceModes=[1,4];
 let heroIds=loadJSON('pe_heroes',['fox','bear']); if(!Array.isArray(heroIds)||heroIds.length!==2) heroIds=['fox','bear'];
 heroIds=heroIds.map((h,i)=>HEROES[h]?h:['fox','bear'][i]);  // "Ajouter un dessin" est retiré pour l'instant
@@ -326,7 +328,7 @@ const touch={l:false,r:false,j:false,run:false};
 const viewW=()=>numPlayers===2&&split?VW/2:VW;
 const modeOf=i=>race&&numPlayers===2?raceModes[i]:mode;
 
-function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,lives:3,time:EXTREME_TIME*60,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
+function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,taken:new Set(),need:0,lives:3,time:EXTREME_TIME*60,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
 
 function loadLevel(i,showEnemies){
   levelIdx=i; const L=LEVELS[i]; W=L.width+TRACK;
@@ -491,7 +493,7 @@ function puff(x,y,n,color){ for(let i=0;i<n;i++) part({x,y,vx:(Math.random()-.5)
 const levelGot=()=>players.reduce((s,p)=>s+p.got,0);
 function addButton(p,x,y){
   p.got++; pBtn[p.i]++; sfx.coin(); part({x,y,vy:-6,g:.3,life:34,max:34,kind:'btn'});
-  if(levelGot()===levelTotal){ part({x,y:y-24,vy:-.8,life:90,max:90,kind:'text',text:'Tous les boutons !'});
+  if((allMode()?p.got:levelGot())===levelTotal){ part({x,y:y-24,vy:-.8,life:90,max:90,kind:'text',text:'Tous les boutons !'});
     if(p.mode===4){ if(race) p.lives++; else lives++; part({x,y:y-48,vy:-.8,life:90,max:90,kind:'text',text:'+1 vie'}); } }
 }
 function confetti(x,y){ const c=['#ef4b4b','#ffd23f','#3a86ff','#2ec27e','#ff6fb5']; part({x,y,vx:(Math.random()-.5)*8,vy:-Math.random()*8,g:.18,life:120,max:120,size:6,color:c[Math.random()*5|0],kind:'conf',rot:Math.random()*6}); }
@@ -572,7 +574,9 @@ function updPlayer(p){
   if(p.y<-80){ p.y=-80; p.vy=Math.max(p.vy,0); }
   if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE); for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++) if(tile(tx,ty)==='^'){ p.vy=-PILLOW; p.onGround=false; sfx.boing(); bumps[tx+','+ty]=12; break; } }
   for(let ty=Math.floor(p.y/TILE);ty<=Math.floor((p.y+p.h-1)/TILE);ty++) for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++)
-    if(tile(tx,ty)==='o'){ grid[ty][tx]=' '; addButton(p,tx*TILE+16,ty*TILE+16); }
+    if(tile(tx,ty)==='o'){ const k=tx+','+ty;
+      if(allMode()){ if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE+16); } }
+      else { grid[ty][tx]=' '; addButton(p,tx*TILE+16,ty*TILE+16); } }
   if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE), a=Math.floor(p.x/TILE), b=Math.floor((p.x+p.w-1)/TILE); if(solid(a,ty)&&solid(b,ty)&&tile(a,ty)!=='^'&&tile(b,ty)!=='^') p.safe={x:p.x,y:p.y}; }
   if(p.inv>0) p.inv--;
   // monstres : seulement pour les joueurs en mode 3, 4 ou 5
@@ -589,11 +593,16 @@ function updPlayer(p){
     if(p.mode<=2){ p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
     else { die(p,true); return; }
   }
-  if(p.x+p.w>=goalX+14) reachTrain(p);
+  if(p.need>0) p.need--;
+  if(p.x+p.w>=goalX+14){
+    if(allMode()&&p.got<levelTotal){ p.x=goalX+14-p.w-.1; p.vx=Math.min(p.vx,0); if(!p.need) tone(220,.15,'triangle',.06); p.need=90; }   // il manque des boutons
+    else reachTrain(p);
+  }
 }
 function hitBlock(p,tx,ty){
   const c=grid[ty][tx];
-  if(c==='?'){ grid[ty][tx]='U'; bumps[tx+','+ty]=10; addButton(p,tx*TILE+16,ty*TILE-6); }
+  if(c==='?'&&allMode()){ const k=tx+','+ty; bumps[k]=10; if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE-6); } else sfx.bump(); }
+  else if(c==='?'){ grid[ty][tx]='U'; bumps[tx+','+ty]=10; addButton(p,tx*TILE+16,ty*TILE-6); }
   else if(c==='B'){ bumps[tx+','+ty]=10; sfx.bump(); }
   else sfx.bump();
   for(const e of enemies) if(e.alive&&!e.dead&&e.type==='w'&&Math.abs(e.x+e.w/2-(tx*TILE+16))<26&&Math.abs(e.y+e.h-ty*TILE)<6){ e.dead=30; sfx.stomp(); }
@@ -939,7 +948,10 @@ function drawView(L,vx,vw,cam,viewer){   // viewer : le joueur de cette moitié 
   if(L.volcano) drawLava(cx,vw);
   const sx=Math.max(0,cx), sw=Math.min(vw+TILE,layer.width/layerScale-sx); if(sw>0) ctx.drawImage(layer,sx*layerScale,0,sw*layerScale,VH*layerScale,sx,0,sw,VH);
   const c0=Math.max(0,Math.floor(cam/TILE)), c1=Math.min(W-1,c0+Math.ceil(vw/TILE)+1);
-  for(let ty=0;ty<ROWS;ty++) for(let tx=c0;tx<=c1;tx++){ const c=grid[ty][tx]; if(c!==' '&&!STATIC.has(c)) drawTile(c,tx,ty,L); }
+  const mine=allMode()&&viewer?viewer.taken:null;   // course 'Tous les boutons' : chacun voit ses propres boutons
+  for(let ty=0;ty<ROWS;ty++) for(let tx=c0;tx<=c1;tx++){ let c=grid[ty][tx]; if(c===' '||STATIC.has(c)) continue;
+    if(mine&&(c==='o'||c==='?')&&mine.has(tx+','+ty)){ if(c==='o') continue; c='U'; }
+    drawTile(c,tx,ty,L); }
   drawPlats(cam,vw);
   drawTrain();
   // un joueur sans monstres (modes 1 et 2) ne voit pas les monstres de l'autre joueur
@@ -963,7 +975,8 @@ function draw(){
       const got=levelGot(); banner(got===levelTotal?'Tous les boutons !':got+'/'+levelTotal+' boutons',VW/2,28,VH/2-20,a); }
     if(stateT>70){ ctx.font='600 16px Fredoka, sans-serif'; ctx.textAlign='right'; ctx.fillStyle='#ffffffcc'; ctx.fillText('Saute pour continuer',VW-16,VH-16); }
   }
-  else if(state==='wait') players.forEach(p=>{ const cx=order.indexOf(p)?VW*.75:VW*.25;
+  if(state==='play'||state==='wait') players.forEach(p=>{ if(p.need>0&&!p.inTrain){ const cx=numPlayers===2?(order.indexOf(p)?VW*.75:VW*.25):VW/2, n=levelTotal-p.got; banner('Il te manque '+n+' bouton'+(n>1?'s':'')+' !',cx,30,VH/2+10); } });
+  if(state==='wait') players.forEach(p=>{ const cx=order.indexOf(p)?VW*.75:VW*.25;
     if(p.inTrain) banner('Arrivé premier !',cx,32,VH/2-70);
     else { banner('Vite ! '+Math.ceil(waitT/60),cx,52,VH/2-70); banner('Le train va partir',cx,24,VH/2-24); } });
   if(state!=='clear') players.forEach(p=>{ if(!p.dying) return; const t=p.mode===4?'Oups ! '+Math.max(0,(race?p.lives:lives)-1)+' vies':p.timeUp?'Temps écoulé !':'Oups !';
@@ -998,13 +1011,13 @@ function showMsg(t,txt,btns,img){ msg.classList.toggle('end',!!img); if(img) doc
   const b=document.getElementById('msgB'); b.innerHTML=''; btns.forEach(([label,fn,alt])=>{ const e=document.createElement('button'); e.className='btn'+(alt?' alt':''); e.textContent=label; e.onclick=()=>{audio();fn();}; b.appendChild(e); });
   msg.classList.add('show'); b.firstChild?.focus(); }
 function hideMsg(){ msg.classList.remove('show'); }
-function save(){ store.set('pe_heroes',JSON.stringify(heroIds)); store.set('pe_np',String(numPlayers)); store.set('pe_race',race?'1':'0'); store.set('pe_racemodes',JSON.stringify(raceModes)); }
+function save(){ store.set('pe_heroes',JSON.stringify(heroIds)); store.set('pe_np',String(numPlayers)); store.set('pe_race',race?'1':'0'); store.set('pe_raceall',raceAll?'1':'0'); store.set('pe_racemodes',JSON.stringify(raceModes)); }
 const chip=(act,v,label,on,p='')=>`<button class="chip${on?' on':''}" data-act="${act}" data-v="${v}" data-p="${p}">${label}</button>`;
 function renderMenu(){
   const sig=el=>el&&el.dataset?el.dataset.act+'|'+el.dataset.v+'|'+el.dataset.p:'';
   const was=sig(document.activeElement);
   let h=`<h2>Joueurs</h2><div class="row">${chip('np',1,'1 joueur',numPlayers===1)}${chip('np',2,'2 joueurs',numPlayers===2)}`;
-  if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}`;
+  if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}${race?'<span style="width:12px"></span>'+chip('raceall',0,"Jusqu'au train",!raceAll)+chip('raceall',1,'Tous les boutons',raceAll):''}`;
   h+='</div>';
   for(let pi=0;pi<numPlayers;pi++){
     h+=`<h2>${numPlayers===2?'Copain du joueur '+(pi+1):'Choisis ton copain'}</h2><div class="row">`
@@ -1025,6 +1038,7 @@ menuEl.addEventListener('click',e=>{
   const act=el.dataset.act, v=el.dataset.v, p=+el.dataset.p;
   if(act==='np'){ numPlayers=+v; players=[]; loadLevel(startLvl,true); }
   else if(act==='race') race=v==='1';
+  else if(act==='raceall') raceAll=v==='1';
   else if(act==='hero') heroIds[p]=v;
   else if(act==='custom'){ if(customImg&&heroIds[p]!=='custom'){ e.preventDefault(); heroIds[p]='custom'; } else return; }
   else if(act==='diff') raceModes[p]=+v;
