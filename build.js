@@ -9,13 +9,13 @@ const root = __dirname;
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const MIME = { '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const dataUrl = f => 'data:' + MIME[path.extname(f).toLowerCase()] + ';base64,' + fs.readFileSync(path.join(root, f)).toString('base64');
 // images/... écrites dans le code ou la page deviennent des images intégrées
 const inlineImages = s => s.replace(/(['"])(images\/[^'"]+\.(?:png|jpe?g|gif|webp|svg))\1/gi, (m, q, f) => q + dataUrl(f) + q);
 
 // le style
-html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, f) => '<style>\n' + read(f) + '</style>');
+html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, f) => '<style>\n' + read(f).replace(/url\((fonts\/[^)]+)\)/g, (m2, p) => 'url(' + dataUrl(p) + ')') + '</style>');
 // les scripts, dans le même ordre
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => {
   const code = read(f).replace(/<\/script/gi, '<\\/script');
