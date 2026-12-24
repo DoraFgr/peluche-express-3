@@ -100,7 +100,7 @@ const LEVELS = [
 ];
 
 const MODES = [
-  {n:1, name:'Vol',           d:'Garde le saut appuyé pour voler. Pas de monstres. Si tu tombes dans un trou, tu reviens tout de suite.'},
+  {n:1, name:'Vol',           d:'Garde le saut appuyé pour voler. Ailes fatiguées ? Pose-toi un peu. Pas de monstres. Si tu tombes dans un trou, tu reviens tout de suite.'},
   {n:2, name:'Sans monstres', d:'Saut normal, pas de monstres. Si tu tombes dans un trou, tu reviens là où tu étais.'},
   {n:3, name:'Monstres',      d:'Les monstres sont là. Touché ou tombé : retour au début du niveau. Essais illimités.'},
   {n:4, name:'Classique',     d:'Monstres, trous et 3 vies chacun. Plus de vies : la partie est finie.'},
