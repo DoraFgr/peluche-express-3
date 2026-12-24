@@ -309,6 +309,7 @@ let numPlayers=store.get('pe_np')==='2'?2:1;
 let race=store.get('pe_race')==='1';
 let raceModes=loadJSON('pe_racemodes',[1,4]); if(!Array.isArray(raceModes)||raceModes.length!==2) raceModes=[1,4];
 let heroIds=loadJSON('pe_heroes',['fox','bear']); if(!Array.isArray(heroIds)||heroIds.length!==2) heroIds=['fox','bear'];
+heroIds=heroIds.map((h,i)=>HEROES[h]?h:['fox','bear'][i]);  // "Ajouter un dessin" est retiré pour l'instant
 let pBtn=[0,0], levelStartBtn=[0,0], allTotal=0, wins=[0,0], raceWinner=-1;
 let grid=[], W=0, enemies=[], parts=[], bumps={}, T=0, stateT=0, goalX=0, trainX=0, menuCam=0, prevMenuCam=0, prevTrainX=0;
 let layer=null, players=[];
@@ -962,7 +963,7 @@ function renderMenu(){
   for(let pi=0;pi<numPlayers;pi++){
     h+=`<h2>${numPlayers===2?'Copain du joueur '+(pi+1):'Choisis ton copain'}</h2><div class="row">`
       +Object.keys(HEROES).map(id=>`<button class="hero${heroIds[pi]===id?' on':''}" data-act="hero" data-v="${id}" data-p="${pi}"><canvas width="32" height="32"></canvas>${HEROES[id].name}</button>`).join('')
-      +`<label class="hero${heroIds[pi]==='custom'?' on':''}" data-act="custom" data-v="custom" data-p="${pi}" tabindex="0"><canvas width="32" height="32"></canvas>${customImg?'Ton dessin':'Ajouter un dessin'}<input type="file" accept="image/*" data-p="${pi}"></label></div>`;
+      +`</div>`;
     if(numPlayers===2&&race) h+=`<div class="row diff"><b>Difficulté :</b>${MODES.map(m=>chip('diff',m.n,`<span>${m.n}</span>${m.name}`,raceModes[pi]===m.n,pi)).join('')}</div>`;
   }
   if(numPlayers===2&&race) h+=`<div class="row"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;
