@@ -120,7 +120,7 @@ function updPlayer(p){
   // monstres : seulement pour les joueurs en mode 3, 4 ou 5
   if(p.grace>0) p.grace--;
   if(p.mode>=3){ const falling=p.vy>0||p.grace>0; let stomped=false;
-    for(const e of enemies){ if(!e.alive||e.dead||!overlap(p,e)) continue;
+    for(const e of enemies){ if(!e.alive||e.dead||!forP(e,p)||!overlap(p,e)) continue;
       // au-dessus du monstre : on tombait, et nos pieds étaient au-dessus de son haut (ou de sa moitié)
       const onTop=(falling||stomped)&&(b0<=e.y+10||p.y+p.h-e.y<16+Math.max(p.vy,0)||p.y+p.h<=e.y+e.h*.6);
       if(onTop){ e.dead=30; stomped=true; for(let i=0;i<6;i++) part({x:e.x+e.w/2,y:e.y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,g:.2,life:28,max:28,kind:'star',color:'#ffd23f'}); }
@@ -137,32 +137,33 @@ function updPlayer(p){
     else reachTrain(p);
   }
 }
+const forP=(e,p)=>e.owner==null||e.owner===p.i;   // ce monstre est-il pour ce joueur ?
 function hitBlock(p,tx,ty){
   const c=grid[ty][tx];
   if(c==='?'&&allMode()){ const k=tx+','+ty; bumps[k]=10; if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE-6,{tx,ty,c:'?'}); } else sfx.bump(); }
   else if(c==='?'){ grid[ty][tx]='U'; bumps[tx+','+ty]=10; addButton(p,tx*TILE+16,ty*TILE-6,{tx,ty,c:'?'}); }
   else if(c==='B'){ bumps[tx+','+ty]=10; sfx.bump(); }
   else sfx.bump();
-  for(const e of enemies) if(e.alive&&!e.dead&&e.type==='w'&&Math.abs(e.x+e.w/2-(tx*TILE+16))<26&&Math.abs(e.y+e.h-ty*TILE)<6){ e.dead=30; sfx.stomp(); }
+  for(const e of enemies) if(e.alive&&!e.dead&&forP(e,p)&&e.type==='w'&&Math.abs(e.x+e.w/2-(tx*TILE+16))<26&&Math.abs(e.y+e.h-ty*TILE)<6){ e.dead=30; sfx.stomp(); }
 }
 function nearAnyView(x){ const vw=viewW(); if(state==='menu'||state==='title') return x>menuCam-200&&x<menuCam+VW+260; return players.some(p=>x>p.cam-200&&x<p.cam+vw+260); }
-function reviveEnemy(e){ if(players.some(p=>Math.abs(p.x-e.home.x)<90&&Math.abs(p.y-e.home.y)<120)){ e.resp=60; return; }
+function reviveEnemy(e){ if(players.some(p=>forP(e,p)&&Math.abs(p.x-e.home.x)<90&&Math.abs(p.y-e.home.y)<120)){ e.resp=60; return; }
   Object.assign(e,e.home,{alive:true,dead:0,vy:0,px:undefined,py:undefined}); puff(e.x+e.w/2,e.y+e.h/2,10,"#b9a6ff"); }
 function updEnemies(){
   for(const e of enemies){
     if(!e.alive){ if(e.resp>0&&--e.resp<=0) reviveEnemy(e); continue; }
-    if(e.dead){ if(--e.dead<=0){ e.alive=false; if(hard) e.resp=360; } continue; }
+    if(e.dead){ if(--e.dead<=0){ e.alive=false; if(e.hard) e.resp=360; } continue; }
     if(!nearAnyView(e.x)) continue;
     if(e.type==='w'){
-      e.vx=e.dir*(hard?2.8:1.1); moveX(e); if(e.hitWall) e.dir*=-1;
-      if(hard&&e.onGround&&Math.random()<.012) e.vy=-8;
+      e.vx=e.dir*(e.hard?2.8:1.1); moveX(e); if(e.hitWall) e.dir*=-1;
+      if(e.hard&&e.onGround&&Math.random()<.012) e.vy=-8;
       e.vy=Math.min(e.vy+.5,10); moveY(e);
       if(e.onGround){ const ax=e.dir>0?e.x+e.w+2:e.x-2; if(!solid(Math.floor(ax/TILE),Math.floor((e.y+e.h+4)/TILE))) e.dir*=-1; }
-      if(e.y>VH+100){ e.alive=false; if(hard) e.resp=360; }
+      if(e.y>VH+100){ e.alive=false; if(e.hard) e.resp=360; }
     } else {
-      if(hard){ const t=players.filter(p=>p.mode===5&&!p.dying&&!p.inTrain).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
+      if(e.hard){ const t=players.filter(p=>p.mode===5&&forP(e,p)&&!p.dying&&!p.inTrain).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];
         if(t&&Math.abs(t.x-e.x)<340){ e.bx+=Math.sign(t.x-e.bx)*.8; e.by+=Math.sign(t.y-10-e.by)*.5; } }
-      e.ph+=hard?.07:.035; e.x=e.bx+Math.sin(e.ph*.6)*60; e.y=e.by+Math.sin(e.ph*2)*34; e.dir=Math.cos(e.ph*.6)>0?1:-1;
+      e.ph+=e.hard?.07:.035; e.x=e.bx+Math.sin(e.ph*.6)*60; e.y=e.by+Math.sin(e.ph*2)*34; e.dir=Math.cos(e.ph*.6)>0?1:-1;
     }
   }
 }
@@ -499,7 +500,7 @@ function drawView(L,vx,vw,cam,viewer){   // viewer : le joueur de cette moitié 
   drawPlats(cam,vw);
   drawTrain();
   // un joueur sans monstres (modes 1 et 2) ne voit pas les monstres de l'autre joueur
-  if(!viewer||viewer.mode>=3) for(const e of enemies) if(e.alive&&e.x>cam-60&&e.x<cam+vw+60) (e.type==='w'?drawWalker:drawFlyer)(e);
+  if(!viewer||viewer.mode>=3) for(const e of enemies) if(e.alive&&(!viewer||forP(e,viewer))&&e.x>cam-60&&e.x<cam+vw+60) (e.type==='w'?drawWalker:drawFlyer)(e);
   if(state!=='menu') for(const p of players) drawPlayer(p);
   drawParts();
   ctx.restore();

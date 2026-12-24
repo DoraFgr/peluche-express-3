@@ -44,21 +44,26 @@ function loadLevel(i,showEnemies){
   enemies=[]; plats=[]; levelTotal=0;
   if(showEnemies===undefined&&i>unlocked){ unlocked=i; store.set('pe_unlocked',String(i)); }
   const withEnemies = showEnemies ?? players.some(p=>p.mode>=3);
-  hard = !showEnemies && players.some(p=>p.mode===5);
+  hard = !showEnemies && players.every(p=>p.mode===5);   // plateformes rapides si tout le monde est en Extrême
+  // en Course à deux, chacun a ses propres monstres, selon sa difficulté (owner = le joueur)
+  const owners = (showEnemies===undefined&&race&&numPlayers===2) ? players.filter(p=>p.mode>=3).map(p=>p.i) : (withEnemies?[null]:[]);
   for(const [x,y,s,h=1] of L.stuff) for(let r=0;r<h;r++) [...s].forEach((ch,k)=>{
     const tx=x+k, ty=y+r; if(ch===' '||tx>=W||ty>=ROWS) return;
     if(ch==='M'||ch==='V'){ if(r===0) plats.push({x:tx*TILE,y:ty*TILE+2,w:96,h:14,bx:tx*TILE,by:ty*TILE+2,axis:ch==='M'?'h':'v',ph:tx*.7,dx:0,dy:0}); return; }
-    if(ch==='w'||ch==='f'){ if(r===0&&withEnemies){ enemies.push(makeEnemy(ch,tx,ty)); } }
+    if(ch==='w'||ch==='f'){ return; }
     else { grid[ty][tx]=ch; if(ch==='?'||ch==='o') levelTotal++; }
   });
-  if(hard) addExtremeMonsters(L);
+  for(const o of owners){ const hd=o===null?hard:players[o].mode===5, list=[];
+    for(const [x,y,s] of L.stuff) [...s].forEach((ch,k)=>{ if((ch==='w'||ch==='f')&&x+k<W) list.push(makeEnemy(ch,x+k,y)); });
+    if(hd) addExtremeMonsters(L,list);
+    list.forEach(e=>{ e.owner=o; e.hard=hd; }); enemies.push(...list); }
   enemies.forEach(e=>e.home={x:e.x,y:e.y,bx:e.bx,by:e.by,ph:e.ph,dir:e.dir});
   goalX=(L.width-10)*TILE; trainX=0; prevTrainX=0;
   mStep=0; parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=numPlayers===2; sharedCam=0; raceWinner=-1;
   buildLayer(L);
 }
 // Extrême : on mélange les monstres au lieu de juste les copier
-function addExtremeMonsters(L){
+function addExtremeMonsters(L,enemies){
   const groundOK=tx=>tile(tx,GROUND)==='#'&&tile(tx,GROUND-1)===' ';
   const extra=[];
   for(const e of enemies){ const tx=Math.floor(e.x/TILE);
