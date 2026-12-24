@@ -204,7 +204,7 @@ function updTrain(){
   if(stateT>=CLEAR_T) nextLevel();
 }
 function stepInner(){
-  if(state==='title'){ menuCam+=.4; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } titleX+=1.8; if(titleX>VW+40){ titleX=-420; if(AC&&!muted) sfx.whistle(); } updEnemies(); updParts(); return; }
+  if(state==='title'){ menuCam+=.4; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } titleX+=1.8; if(titleX-84*3>VW+10){   /* le dernier wagon est sorti de l'écran */ titleX=-420; if(AC&&!muted) sfx.whistle(); } updEnemies(); updParts(); return; }
   if(state==='menu'){ menuCam+=.8; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } updPlats(); updEnemies(); updParts(); return; }
   if(state==='pause'||state==='over') return;
   if(state==='win'){ updParts(); if(T%6===0) confetti(players[0].cam+Math.random()*viewW(),-10); return; }
