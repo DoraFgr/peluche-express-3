@@ -16,16 +16,16 @@ body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Fredoka,system-ui,sa
 .wrap{max-width:max(640px,min(100%,calc((100vh - 130px)*2 + 44px)));margin:0 auto;padding:12px 16px}
 #fs{font:600 16px Fredoka,sans-serif;border:0;border-radius:12px;padding:8px 14px;min-height:44px;background:var(--acc);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0003}
 .stage:fullscreen{border:0;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh;background:#0b1020;box-shadow:none;display:flex;align-items:center;justify-content:center}
-.stage:fullscreen canvas{width:100%;height:100%;object-fit:contain}
-.stage.menu:fullscreen canvas{position:absolute;inset:0;object-fit:cover}
+.stage:fullscreen #game{width:100%;height:100%;object-fit:contain}
+.stage.menu:fullscreen #game{position:absolute;inset:0;object-fit:cover}
 .stage:fullscreen #menu{align-self:flex-start;width:100%;max-height:100vh;overflow:auto}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:700;letter-spacing:.5px;text-shadow:0 4px 0 #0003}
 header p{margin:0;opacity:.9}
 .stage{position:relative;aspect-ratio:2/1;border:6px solid var(--acc);border-radius:20px;overflow:hidden;background:#7fd0ff;box-shadow:0 10px 0 #0003}
-.stage canvas{display:block;width:100%;height:100%}
+#game{display:block;width:100%;height:100%}
 .stage.menu{aspect-ratio:auto;min-height:min(480px,50vw)}
-.stage.menu canvas{position:absolute;inset:0;object-fit:cover}
+.stage.menu #game{position:absolute;inset:0;object-fit:cover}
 #menu{position:relative;padding:16px 20px;display:none;background:#1d163066}
 .stage.menu #menu{display:block}
 #menu h2{font-size:18px;margin:0 0 6px;text-shadow:0 2px 0 #0004}
