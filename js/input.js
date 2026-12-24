@@ -60,10 +60,10 @@ function padGlobal(){
       if(ed(12)||(dir===-2&&st)) moveFocusV(-1);
       if(ed(13)||(dir===2&&st)) moveFocusV(1);
       if(ed(0)){ const a=document.activeElement; if(focusables().includes(a)) a.click(); else moveFocus(1); }
-      if(ed(9)&&state==='pause') togglePause();
+      if((ed(9)||ed(8))&&state==='pause') togglePause();
     } else {
       if(ed(9)) togglePause();
-      if(ed(8)) showMenu();
+      if(ed(8)) togglePause();   // Select / Share : pause aussi (avant : retour direct au menu, on perdait la partie)
     }
     padPrev[g.index]=now; padAxis[g.index]=dir;
   }
