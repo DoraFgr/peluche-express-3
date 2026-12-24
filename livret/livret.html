@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Peluche Express 3 – Le livret du petit conducteur</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(../fonts/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(../fonts/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1E9F}
+/* format livret : demi-lettre (5,5 x 8,5 po), une feuille lettre pliée en deux */
+@page{size:5.5in 8.5in;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--ink:#2b2238;--soft:#6b5f78;--paper:#ffffff;--gold:#eac45f;--red:#d9605a;--blue:#5b8fd6;--green:#4fa97a;--pink:#e39cbd}
+body{margin:0;background:#888;font:15px/1.35 Fredoka,system-ui,sans-serif;color:var(--ink)}
+@media screen{body{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px}}
+.page{width:5.5in;height:8.5in;background:var(--paper);position:relative;overflow:hidden;padding:.42in .42in .5in;break-after:page;display:flex;flex-direction:column}
+.page:last-child{break-after:auto}
+.num{position:absolute;bottom:.2in;left:0;right:0;text-align:center;font-size:11px;color:var(--soft)}
+h1{font-size:34px;line-height:1;margin:0 0 6px}
+h2{font-size:26px;line-height:1.05;margin:0 0 8px;color:var(--ink)}
+h3{font-size:18px;margin:0 0 2px}
+p{margin:0 0 8px}
+.big{font-size:17px;line-height:1.4}
+.stitch{border:2.5px dashed #cdbfa8;border-radius:16px;padding:10px 12px;background:#fdf7ea}
+.pic{width:100%;border-radius:12px;display:block;border:3px solid var(--ink)}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;vertical-align:middle}
+kbd{display:inline-block;min-width:24px;padding:0 6px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:7px;background:#fff;font:700 14px Fredoka,sans-serif;text-align:center;line-height:20px;margin:0 1px}
+.pad{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;font:700 12px/22px Fredoka;text-align:center;margin:0 1px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.crop{position:relative;overflow:hidden;border-radius:12px;border:3px solid var(--ink);flex:none;background:#fff}
+.crop img{position:absolute;max-width:none}
+.deco{position:absolute;opacity:.18;font-size:90px;pointer-events:none}
+/* couverture */
+.cover{padding:.22in}
+.panel{flex:1;display:flex;flex-direction:column;background:linear-gradient(#2c3a6b,#55699f);color:#fff;text-align:center;padding:.32in .28in;border-radius:.22in}
+.cover h1{font-size:50px;color:var(--gold);text-shadow:0 4px 0 #1d1630;-webkit-text-stroke:2px #1d1630;margin-top:8px}
+.cover .sub{font-size:20px;font-weight:600;margin:4px 0 18px}
+.cover .pic{border-color:#fff}
+.cover .bottom{margin-top:auto;font-size:15px;opacity:.95}
+/* copains */
+.friends{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:6px}
+.friend{display:flex;gap:6px;align-items:center;background:#fdf7ea;border:2.5px dashed #cdbfa8;border-radius:14px;padding:4px 8px 4px 4px}
+.friend canvas{width:84px;height:100px;flex:none}
+.friend b{font-size:17px;display:block;line-height:1.1}
+.friend span{font-size:13.5px;line-height:1.3;display:block}
+/* objets */
+.thing{display:flex;gap:10px;align-items:center;margin-bottom:9px}
+.thing p{margin:0;font-size:14px}
+/* modes */
+.mode{display:flex;gap:10px;align-items:flex-start;margin-bottom:7px}
+.mode .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 20px/34px Fredoka;text-align:center}
+.mode.x .n{background:var(--ink);color:var(--gold)}
+.mode p{margin:0;font-size:13.5px}
+/* mondes */
+.world{margin-bottom:16px}
+.world .head{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.world .wn{flex:none;width:36px;height:36px;border-radius:12px;color:#fff;font:700 21px/36px Fredoka;text-align:center;border:2.5px solid var(--ink)}
+.world h3{font-size:20px}
+.world .count{margin-left:auto;font-size:12.5px;white-space:nowrap}
+.world p{font-size:13.5px;margin:5px 0 0}
+.world .pic{height:auto;aspect-ratio:2/1}
+/* carnet */
+table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px}
+td{background:#fff;border-top:2px dashed #cdbfa8;border-bottom:2px dashed #cdbfa8;padding:5px 6px}
+td:first-child{border-left:2px dashed #cdbfa8;border-radius:10px 0 0 10px}
+td:last-child{border-right:2px dashed #cdbfa8;border-radius:0 10px 10px 0}
+.box{display:inline-block;width:20px;height:20px;border:2.5px solid var(--ink);border-radius:6px;vertical-align:middle;background:#fff}
+.line{display:inline-block;border-bottom:2px solid var(--ink);width:30px;height:16px}
+.draw{flex:1;border:3px dashed #cdbfa8;border-radius:18px;background:#fff;margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- 1 · couverture -->
+<section class="page cover"><div class="panel">
+  <div style="font-size:16px;font-weight:600;letter-spacing:.5px">Le livret du petit conducteur</div>
+  <h1>Peluche<br>Express 3</h1>
+  <div class="sub">Les copains en peluche<br>prennent le petit train !</div>
+  <img class="pic" src="images/titre.png" alt="">
+  <div class="friends" id="coverFriends" style="display:flex;justify-content:center;gap:0;margin-top:14px"></div>
+  <div class="bottom">Neuf mondes à visiter, des boutons à trouver<br>et un petit train qui t'attend au bout du chemin.</div>
+</div></section>
+
+<!-- 2 · bonjour -->
+<section class="page">
+  <div class="stitch" style="margin-bottom:16px">
+    <div style="font-size:15px;margin-bottom:10px">Ce jeu appartient à :</div>
+    <div style="border-bottom:2.5px solid var(--ink);height:32px"></div>
+    <div style="font-size:12px;color:var(--soft);margin-top:6px">Écris ton nom ici !</div>
+  </div>
+  <h2>Tchou tchou ! Bonjour !</h2>
+  <p class="big">Le petit train des peluches part en voyage. Il traverse neuf mondes : un village sous la neige, une forêt, une montagne de glace, des nuages de bonbons et même un volcan !</p>
+  <p class="big">Mais attention : à chaque arrêt, le train ne t'attend pas pour toujours. Tu dois courir, sauter et arriver jusqu'à lui pour monter dedans.</p>
+  <p class="big">En chemin, cherche les <b>boutons dorés</b>. Ce sont les trésors des peluches ! Certains flottent dans les airs, d'autres sont cachés dans des boîtes cadeaux.</p>
+  <div class="crop" data-crop="train,1060,760,720" style="width:100%;height:1.7in;margin-top:auto"></div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 · les copains -->
+<section class="page">
+  <h2>Les copains</h2>
+  <p>Avant de partir, choisis ton copain de voyage. Chacun a son style !</p>
+  <div class="friends">
+    <div class="friend"><canvas data-hero="fox" width="248" height="296"></canvas><div><b>Filou</b><span>Un petit renard orange tout doux, avec son écharpe bleue et sa grosse queue touffue.</span></div></div>
+    <div class="friend"><canvas data-hero="seahorse" width="248" height="296"></canvas><div><b>Orie</b><span>L'hippocampe bleu qui vient tout droit de Peluche Express 1 ! Pas de pattes : ça flotte.</span></div></div>
+    <div class="friend"><canvas data-hero="seahorse2" width="248" height="296"></canvas><div><b>Marin</b><span>L'hippocampe vert, le copain d'Orie, avec un cœur qui chante sur le ventre.</span></div></div>
+    <div class="friend"><canvas data-hero="bear" width="248" height="296"></canvas><div><b>Nounours</b><span>Un ours tout câlin avec ses oreilles rondes et son écharpe rouge.</span></div></div>
+    <div class="friend"><canvas data-hero="bunny" width="248" height="296"></canvas><div><b>Pompon</b><span>Un lapin tout blanc avec de grandes oreilles roses.</span></div></div>
+    <div class="friend"><canvas data-hero="cat" width="248" height="296"></canvas><div><b>Mimi</b><span>Une petite chatte grise et curieuse, avec de belles moustaches.</span></div></div>
+  </div>
+  <div class="stitch" style="margin-top:auto;font-size:14px">Tous les copains courent et sautent pareil : choisis simplement celui que tu préfères !</div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 · comment jouer -->
+<section class="page">
+  <h2>Comment jouer</h2>
+  <p>Pour gagner un niveau, il faut aller tout à droite, jusqu'au petit train.</p>
+  <div class="stitch" style="margin-bottom:10px">
+    <h3>Avec une manette</h3>
+    <p style="margin:4px 0">Bouge avec le <b>stick</b> ou la <b>croix</b>.</p>
+    <p style="margin:4px 0">Saute avec <span class="pad" style="background:#4fa97a">A</span> sur Xbox ou <span class="pad" style="background:#5b8fd6">✕</span> sur PlayStation.</p>
+    <p style="margin:4px 0">Petite pause : <kbd>Start</kbd> ou <kbd>Options</kbd>.</p>
+  </div>
+  <div class="stitch" style="margin-bottom:10px">
+    <h3>Avec le clavier</h3>
+    <p style="margin:4px 0"><b>Joueur 1 :</b> <kbd>←</kbd> <kbd>→</kbd> pour bouger, <kbd>↑</kbd> pour sauter.</p>
+    <p style="margin:4px 0"><b>Joueur 2 :</b> <kbd>A</kbd> <kbd>D</kbd> pour bouger, <kbd>W</kbd> pour sauter.</p>
+    <p style="margin:4px 0">Pause : <kbd>P</kbd> · Menu : <kbd>Échap</kbd> · Grand écran : <kbd>F</kbd></p>
+  </div>
+  <div class="stitch">
+    <h3>Le saut magique</h3>
+    <p style="margin:4px 0">Plus tu gardes le bouton de saut appuyé, plus tu sautes haut. Tu peux monter jusque sur les rangées de blocs !</p>
+  </div>
+  <img class="pic" src="images/monde2.png" alt="" style="margin-top:auto;height:1.6in;object-fit:cover;object-position:60% 60%">
+  <div class="num">4</div>
+</section>
+
+<!-- 5 · ce que tu vas trouver -->
+<section class="page">
+  <h2>Ce que tu vas trouver</h2>
+  <div class="thing"><div class="crop" data-crop="vol,980,612,110" style="width:74px;height:74px"></div><p><b>Les boutons dorés.</b> Attrape-les en passant dessus. Un bouton attrapé en sautant compte seulement quand tu retombes sur tes pattes !</p></div>
+  <div class="thing"><div class="crop" data-crop="vol,1621,607,110" style="width:74px;height:74px"></div><p><b>Les boîtes cadeaux.</b> Tape-les par en dessous avec ta tête : un bouton sort de la boîte !</p></div>
+  <div class="thing"><div class="crop" data-crop="monde6,928,800,140" style="width:74px;height:74px"></div><p><b>Les oreillers.</b> Saute dessus : boing ! Ils t'envoient tout en haut.</p></div>
+  <div class="thing"><div class="crop" data-crop="monde3,1800,523,170" style="width:74px;height:74px"></div><p><b>Les plateformes qui bougent.</b> Monte dessus et laisse-toi transporter.</p></div>
+  <div class="thing"><div class="crop" data-crop="vol,120,54,200" style="width:74px;height:74px"></div><p><b>Le compteur.</b> En haut de l'écran, il dit combien de boutons tu as trouvés, par exemple <b>3/16</b>.</p></div>
+  <div class="crop" data-crop="train,1060,760,720" style="width:100%;height:1.4in;margin-top:auto"></div>
+  <p style="font-size:13.5px;margin:6px 0 0"><b>Le petit train</b> attend au bout de chaque niveau. Monte dedans et regarde-le partir vers le monde suivant !</p>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 · les monstres -->
+<section class="page">
+  <h2>Attention aux monstres !</h2>
+  <p>Dans certains modes, des peluches grincheuses se promènent. Elles ne sont pas très méchantes, mais elles te font recommencer si elles te touchent.</p>
+  <div class="thing"><div class="crop" data-crop="monde1,1800,803,130" style="width:86px;height:86px"></div><p><b>Le grognon.</b> Une boule de laine qui marche de gauche à droite. <b>Saute-lui sur la tête</b> pour l'écraser : pouf !</p></div>
+  <div class="thing"><div class="crop" data-crop="monde4,784,595,130" style="width:86px;height:86px"></div><p><b>L'abeille.</b> Elle vole en faisant des vagues dans le ciel. Toi aussi tu peux lui sauter dessus !</p></div>
+  <div class="thing"><div class="crop" data-crop="monde9,608,890,170" style="width:86px;height:86px"></div><p><b>Les trous et la lave.</b> Ne tombe pas dedans ! Prends ton élan et saute par-dessus.</p></div>
+  <div class="stitch" style="margin-top:auto">
+    <h3>Pas de monstres, c'est possible !</h3>
+    <p style="margin:2px 0 0;font-size:14px">Si tu préfères te promener tranquille, choisis le mode <b>Vol</b> ou <b>Sans monstres</b>. Les monstres disparaissent complètement !</p>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 · les modes -->
+<section class="page">
+  <h2>Choisis ta difficulté</h2>
+  <div class="mode"><div class="n">1</div><p><b>Vol.</b> Garde le saut appuyé et tu voles avec des petites ailes ! Pas de monstres. Si tu tombes dans un trou, tu reviens tout de suite.</p></div>
+  <div class="mode"><div class="n">2</div><p><b>Sans monstres.</b> Saut normal, pas de monstres. Si tu tombes dans un trou, tu reviens là où tu étais.</p></div>
+  <div class="mode"><div class="n">3</div><p><b>Monstres.</b> Les monstres sont là. Touché ou tombé : retour au début du niveau. Tu peux réessayer autant que tu veux.</p></div>
+  <div class="mode"><div class="n">4</div><p><b>Classique.</b> Monstres, trous et 3 vies chacun. Trouve tous les boutons d'un niveau pour gagner une vie de plus !</p></div>
+  <div class="mode x"><div class="n">5</div><p><b>Extrême.</b> Pour les vrais pros : plein de monstres très rapides qui sautent et te poursuivent, 90 secondes par niveau et une seule chance !</p></div>
+  <div class="crop" data-crop="vol,800,560,640" style="width:100%;height:1.7in;margin-top:auto"></div>
+  <p style="font-size:13px;margin:5px 0 0;text-align:center">En mode Vol, Filou a des ailes !</p>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 · à deux -->
+<section class="page">
+  <h2>Jouer à deux</h2>
+  <p>Avec deux manettes, on joue ensemble ! Le joueur 1 est à gauche de l'écran et le joueur 2 à droite.</p>
+  <img class="pic" src="images/deux.png" alt="" style="height:1.5in;object-fit:cover">
+  <div class="stitch" style="margin-top:8px;margin-bottom:8px">
+    <h3>Ensemble</h3>
+    <p style="margin:2px 0 0;font-size:14px">On fait équipe ! Les boutons des deux joueurs s'additionnent.</p>
+  </div>
+  <div class="stitch" style="margin-bottom:8px">
+    <h3>Course</h3>
+    <p style="margin:2px 0 0;font-size:14px">Le premier arrivé au train gagne ! Chacun choisit sa difficulté : un grand peut jouer en Extrême pendant qu'un petit joue en Vol. Le train attend l'autre joueur 15 secondes : « Vite ! »</p>
+  </div>
+  <div class="stitch">
+    <h3>Trouver tous les boutons</h3>
+    <p style="margin:2px 0 0;font-size:14px">Un défi pour les chercheurs de trésors : le train ne part pas tant que tous les boutons du niveau ne sont pas trouvés.</p>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 à 13 · les mondes -->
+<section class="page">
+  <h2>Les neuf mondes</h2>
+  <div class="world"><div class="head"><div class="wn" style="background:#3b4c86">1</div><h3>Village de Noël</h3><span class="count tag">16 boutons</span></div>
+    <img class="pic" src="images/monde1.png" alt=""><p>C'est la nuit et il neige doucement. Les sapins brillent avec leurs étoiles et les cadeaux rouges attendent d'être ouverts. Le voyage commence ici !</p></div>
+  <div class="world"><div class="head"><div class="wn" style="background:#6fa86d">2</div><h3>Prairie aux boutons</h3><span class="count tag">18 boutons</span></div>
+    <img class="pic" src="images/monde2.png" alt=""><p>Le soleil se lève sur les collines vertes. Des cubes en jouet avec des lettres flottent dans le ciel. Sauras-tu trouver tous les boutons de la prairie ?</p></div>
+  <div class="num">9</div>
+</section>
+
+<section class="page">
+  <div class="world"><div class="head"><div class="wn" style="background:#55866a">3</div><h3>La Forêt</h3><span class="count tag">25 boutons</span></div>
+    <img class="pic" src="images/monde3.png" alt=""><p>De grands arbres, des champignons rouges à pois blancs… et les premières plateformes en bois qui bougent toutes seules. Accroche-toi !</p></div>
+  <div class="world"><div class="head"><div class="wn" style="background:#9a83bf">4</div><h3>Fort des oreillers</h3><span class="count tag">21 boutons</span></div>
+    <img class="pic" src="images/monde4.png" alt=""><p>Le ciel est tout orange : c'est l'heure du coucher de soleil. Ici, on rebondit sur des oreillers moelleux et on grimpe sur des tours de blocs.</p></div>
+  <div class="num">10</div>
+</section>
+
+<section class="page">
+  <div class="world"><div class="head"><div class="wn" style="background:#647a9b">5</div><h3>Montagne enneigée</h3><span class="count tag">25 boutons</span></div>
+    <img class="pic" src="images/monde5.png" alt=""><p>Brrr, il fait froid ! Le sol est en glace et ça glisse : va doucement pour t'arrêter. Une plateforme monte et descend comme un ascenseur.</p></div>
+  <div class="world"><div class="head"><div class="wn" style="background:#e39cbd">6</div><h3>Nuages de bonbons</h3><span class="count tag">27 boutons</span></div>
+    <img class="pic" src="images/monde6.png" alt=""><p>Des sucettes géantes, des nuages roses et plein d'oreillers pour rebondir. Mais attention aux trous entre les gâteaux !</p></div>
+  <div class="num">11</div>
+</section>
+
+<section class="page">
+  <div class="world"><div class="head"><div class="wn" style="background:#4a3a6a">7</div><h3>Le Petit Château</h3><span class="count tag">23 boutons</span></div>
+    <img class="pic" src="images/monde7.png" alt=""><p>La lune se lève sur un château avec des tours pointues et un drapeau jaune. Des plateformes vont de gauche à droite et de haut en bas.</p></div>
+  <div class="world"><div class="head"><div class="wn" style="background:#2d3a7a">8</div><h3>Coffre étoilé</h3><span class="count tag">22 boutons</span></div>
+    <img class="pic" src="images/monde8.png" alt=""><p>Une grande nuit pleine d'étoiles. C'est calme… mais il y a beaucoup d'abeilles et de grognons. Ouvre bien les yeux !</p></div>
+  <div class="num">12</div>
+</section>
+
+<section class="page">
+  <div class="world"><div class="head"><div class="wn" style="background:#8a3d2c">9</div><h3>Montagne de braise</h3><span class="count tag">28 boutons</span></div>
+    <img class="pic" src="images/monde9.png" alt=""><p>Le dernier monde ! Un gros volcan crache de la lave au loin. Saute bien par-dessus les rivières de lave orange et ne t'arrête pas avant le train.</p></div>
+  <div class="stitch" style="margin-top:6px;text-align:center">
+    <div style="font-size:40px;line-height:1">🎁</div>
+    <h3 style="font-size:20px">Et à la fin ?</h3>
+    <p style="font-size:14px;margin:4px 0 0">Quand tu auras fini les neuf mondes, une <b>surprise</b> t'attend… On ne te dit pas ce que c'est : c'est un secret !</p>
+  </div>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 · carnet -->
+<section class="page">
+  <h2>Mon carnet de voyage</h2>
+  <p style="font-size:14px">Quand tu finis un monde, coche la case. Écris combien de boutons tu as trouvés. Une étoile si tu les as tous !</p>
+  <table>
+    <tr><td><b>1</b> Village de Noël</td><td><span class="box"></span></td><td><span class="line"></span> / 16</td><td>☆</td></tr>
+    <tr><td><b>2</b> Prairie aux boutons</td><td><span class="box"></span></td><td><span class="line"></span> / 18</td><td>☆</td></tr>
+    <tr><td><b>3</b> La Forêt</td><td><span class="box"></span></td><td><span class="line"></span> / 25</td><td>☆</td></tr>
+    <tr><td><b>4</b> Fort des oreillers</td><td><span class="box"></span></td><td><span class="line"></span> / 21</td><td>☆</td></tr>
+    <tr><td><b>5</b> Montagne enneigée</td><td><span class="box"></span></td><td><span class="line"></span> / 25</td><td>☆</td></tr>
+    <tr><td><b>6</b> Nuages de bonbons</td><td><span class="box"></span></td><td><span class="line"></span> / 27</td><td>☆</td></tr>
+    <tr><td><b>7</b> Le Petit Château</td><td><span class="box"></span></td><td><span class="line"></span> / 23</td><td>☆</td></tr>
+    <tr><td><b>8</b> Coffre étoilé</td><td><span class="box"></span></td><td><span class="line"></span> / 22</td><td>☆</td></tr>
+    <tr><td><b>9</b> Montagne de braise</td><td><span class="box"></span></td><td><span class="line"></span> / 28</td><td>☆</td></tr>
+  </table>
+  <div class="stitch" style="margin-top:auto">
+    <p style="margin:0;font-size:14px">Mon copain préféré : <span style="display:inline-block;border-bottom:2px solid var(--ink);width:2.1in"></span></p>
+    <p style="margin:10px 0 0;font-size:14px">Mon monde préféré : <span style="display:inline-block;border-bottom:2px solid var(--ink);width:2.15in"></span></p>
+  </div>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 · dessin -->
+<section class="page">
+  <h2>Dessine ton copain !</h2>
+  <p style="font-size:14px">Dessine ici ta peluche préférée qui monte dans le petit train. Tu peux aussi inventer un nouveau monde !</p>
+  <div class="draw"></div>
+  <div class="num">15</div>
+</section>
+
+<!-- 16 · dos -->
+<section class="page cover" style="justify-content:center"><div class="panel" style="justify-content:center">
+  <div class="crop" data-crop="train,1060,760,720" style="width:100%;height:2.3in;border-color:#fff;margin-top:auto"></div>
+  <h1 style="font-size:38px;margin-top:22px">Tchou tchou !</h1>
+  <div class="sub">Bon voyage avec les copains en peluche</div>
+  <div class="friends" id="backFriends" style="display:flex;justify-content:center;gap:2px;margin-top:6px;margin-bottom:auto"></div>
+  <div class="bottom" style="margin-top:auto">Peluche Express 3</div>
+</div></section>
+
+<script src="../js/heroes.js"></script>
+<script>
+// les copains dessinés en grand (même dessin que dans le jeu)
+function paint(c,id){ const g=c.getContext('2d'), s=c.width/40; g.scale(s,s); g.translate(SPR_PAD_X,SPR_PAD_Y-4); (HEROES[id].kind==='seahorse'?drawSeahorse:drawAnimal)(g,HEROES[id],'stand'); }
+document.querySelectorAll('canvas[data-hero]').forEach(c=>paint(c,c.dataset.hero));
+for(const box of [document.getElementById('backFriends'),document.getElementById('coverFriends')]) for(const id of Object.keys(HEROES)){ const c=document.createElement('canvas'); c.width=200; c.height=240; c.style.cssText='width:.7in;height:.84in'; box.appendChild(c); paint(c,id); }
+// petits zooms dans les images du jeu : data-crop="image,x,y,taille"
+document.querySelectorAll('[data-crop]').forEach(d=>{ const [f,x,y,s]=d.dataset.crop.split(',').map((v,i)=>i?+v:v); const w=d.clientWidth, h=d.clientHeight;
+  const k=w/ +s, im=new Image(); im.src='images/'+f+'.png'; im.style.width=(1920*k)+'px'; im.style.left=(-(x-s/2)*k)+'px'; im.style.top=(h/2-y*k)+'px'; im.style.left=(w/2-x*k)+'px'; d.appendChild(im); });
+
+// version « planches » (livret.html#planches) : 2 pages par feuille lettre, dans l'ordre pour plier et agrafer
+if(location.hash==='#planches'){
+  const pages=[...document.querySelectorAll('.page')], n=pages.length, order=[];
+  for(let i=0;i<n/2;i+=2){ order.push([n-i,1+i],[2+i,n-1-i]); }
+  const st=document.createElement('style'); st.textContent='@page{size:11in 8.5in;margin:0} .sheet{width:11in;height:8.5in;display:flex;break-after:page;background:#fff} .sheet:last-child{break-after:auto} .sheet .page{break-after:auto} @media screen{.sheet{outline:1px dashed #999}}';
+  document.head.appendChild(st);
+  for(const pair of order){ const sh=document.createElement('div'); sh.className='sheet'; for(const k of pair) sh.appendChild(pages[k-1]); document.body.appendChild(sh); }
+}
+</script>
+</body>
+</html>
