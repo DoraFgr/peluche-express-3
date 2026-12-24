@@ -33,7 +33,8 @@ function drawTitle(){
   banner('Les copains en peluche prennent le petit train',VW/2,24,VH/2-62);
   banner('Appuie sur un bouton pour jouer',VW/2,30,VH/2+10);   // fixe : pas de clignotement
 }
-function showMenu(){ state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu(); }
+function showMenu(){ state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu();
+  (menuEl.querySelector('[data-act=mode][data-v="4"]')||menuEl.querySelector('[data-act=go]'))?.focus({preventScroll:true}); }   // Classique est déjà choisi
 // bouton pas sécurisé : il retourne à sa place
 function dropPending(p){
   for(const b of p.pend){ p.got--; pBtn[p.i]--;

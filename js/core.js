@@ -13,14 +13,15 @@ function setCustom(url){ const im=new Image(); im.onload=()=>{customImg=im; if(s
 
 /* ---------- état ---------- */
 let state='menu', mode=4, levelIdx=0, lives=3, levelTotal=0;
-let numPlayers=store.get('pe_np')==='2'?2:1;
-let race=store.get('pe_race')==='1';
-let raceAll=store.get('pe_raceall')==='1';   // 'Tous les boutons' : le train attend qu'on ait tous les boutons (1 joueur, Ensemble ou Course)
+// au lancement, le menu revient toujours au départ : 1 joueur, aller jusqu'au train, Filou (puis Classique choisi)
+let numPlayers=1;
+let race=false;
+let raceAll=false;   // 'Tous les boutons' : le train attend qu'on ait tous les boutons (1 joueur, Ensemble ou Course)
 const needAll=()=>raceAll;
 const allMode=()=>race&&numPlayers===2;   // en Course : chacun ses propres boutons (comme ses monstres)
 const gotFor=p=>allMode()?p.got:levelGot();
 let raceModes=loadJSON('pe_racemodes',[1,4]); if(!Array.isArray(raceModes)||raceModes.length!==2) raceModes=[1,4];
-let heroIds=loadJSON('pe_heroes',['fox','bear']); if(!Array.isArray(heroIds)||heroIds.length!==2) heroIds=['fox','bear'];
+let heroIds=['fox','bear'];
 heroIds=heroIds.map((h,i)=>HEROES[h]?h:['fox','bear'][i]);  // "Ajouter un dessin" est retiré pour l'instant
 let pBtn=[0,0], levelStartBtn=[0,0], allTotal=0, wins=[0,0], raceWinner=-1;
 let grid=[], W=0, enemies=[], parts=[], bumps={}, T=0, stateT=0, goalX=0, trainX=0, menuCam=0, prevMenuCam=0, prevTrainX=0;
