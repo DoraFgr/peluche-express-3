@@ -315,7 +315,7 @@ let grid=[], W=0, enemies=[], parts=[], bumps={}, T=0, stateT=0, goalX=0, trainX
 let layer=null, players=[];
 let split=false, sharedCam=0, hard=false, plats=[];
 let unlocked=Math.max(0,Math.min(+store.get('pe_unlocked')||0,LEVELS.length-1));
-let startLvl=Math.max(0,Math.min(+store.get('pe_start')||0,unlocked));
+const startLvl=0;   // on commence toujours au niveau 1
 const touch={l:false,r:false,j:false,run:false};
 const viewW=()=>numPlayers===2&&split?VW/2:VW;
 const modeOf=i=>race&&numPlayers===2?raceModes[i]:mode;
@@ -955,7 +955,7 @@ function showMsg(t,txt,btns){ document.getElementById('msgT').textContent=t; doc
   const b=document.getElementById('msgB'); b.innerHTML=''; btns.forEach(([label,fn,alt])=>{ const e=document.createElement('button'); e.className='btn'+(alt?' alt':''); e.textContent=label; e.onclick=()=>{audio();fn();}; b.appendChild(e); });
   msg.classList.add('show'); b.firstChild?.focus(); }
 function hideMsg(){ msg.classList.remove('show'); }
-function save(){ store.set('pe_heroes',JSON.stringify(heroIds)); store.set('pe_np',String(numPlayers)); store.set('pe_race',race?'1':'0'); store.set('pe_racemodes',JSON.stringify(raceModes)); store.set('pe_start',String(startLvl)); }
+function save(){ store.set('pe_heroes',JSON.stringify(heroIds)); store.set('pe_np',String(numPlayers)); store.set('pe_race',race?'1':'0'); store.set('pe_racemodes',JSON.stringify(raceModes)); }
 const chip=(act,v,label,on,p='')=>`<button class="chip${on?' on':''}" data-act="${act}" data-v="${v}" data-p="${p}">${label}</button>`;
 function renderMenu(){
   const sig=el=>el&&el.dataset?el.dataset.act+'|'+el.dataset.v+'|'+el.dataset.p:'';
@@ -963,8 +963,6 @@ function renderMenu(){
   let h=`<h2>Joueurs</h2><div class="row">${chip('np',1,'1 joueur',numPlayers===1)}${chip('np',2,'2 joueurs',numPlayers===2)}`;
   if(numPlayers===2) h+=`<span style="width:12px"></span>${chip('race',0,'Ensemble',!race)}${chip('race',1,'Course',race)}`;
   h+='</div>';
-  h+=`<h2>Niveau de départ</h2><div class="row">${LEVELS.slice(0,unlocked+1).map((L,i)=>chip('lvl',i,`<span>${i+1}</span>${L.name}`,startLvl===i)).join('')}`
-    +(unlocked<LEVELS.length-1?`<span style="opacity:.85">Termine un niveau pour débloquer le suivant (${unlocked+1}/${LEVELS.length})</span>`:'')+'</div>';
   for(let pi=0;pi<numPlayers;pi++){
     h+=`<h2>${numPlayers===2?'Copain du joueur '+(pi+1):'Choisis ton copain'}</h2><div class="row">`
       +Object.keys(HEROES).map(id=>`<button class="hero${heroIds[pi]===id?' on':''}" data-act="hero" data-v="${id}" data-p="${pi}"><canvas width="32" height="32"></canvas>${HEROES[id].name}</button>`).join('')
@@ -983,7 +981,6 @@ menuEl.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el||e.target.tagName==='INPUT') return;
   const act=el.dataset.act, v=el.dataset.v, p=+el.dataset.p;
   if(act==='np'){ numPlayers=+v; players=[]; loadLevel(startLvl,true); }
-  else if(act==='lvl'){ startLvl=+v; players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; }
   else if(act==='race') race=v==='1';
   else if(act==='hero') heroIds[p]=v;
   else if(act==='custom'){ if(customImg&&heroIds[p]!=='custom'){ e.preventDefault(); heroIds[p]='custom'; } else return; }
