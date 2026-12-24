@@ -486,7 +486,7 @@ function drawHUD(L){
       pill(it,i?VW-12:12,52,i?'r':'l'); });
     return;
   }
-  pill([{btn:true},{t:levelGot()+'/'+levelTotal}],12,10,'l');
+  pill([{btn:true},{t:allMode()?'J1 '+players[0].got+' · J2 '+players[1].got+' / '+levelTotal:levelGot()+'/'+levelTotal}],12,10,'l');   // en Course : chacun ses boutons
   pill([{t:lvl}],VW/2,10,'c');
   const it=[{t:MODES[mode-1].name}]; if(mode===4) it.push({hearts:lives}); if(mode===5) it.push(timeItem(players.reduce((a,b)=>a.time<b.time?a:b))); pill(it,VW-12,10,'r');
 }
@@ -524,7 +524,8 @@ function draw(){
   if(state==='clear'){
     const a=stateT<150?1:Math.max(0,1-(stateT-150)/40);
     if(a>0){ banner(raceWinner>=0?'Le joueur '+(raceWinner+1)+' gagne !':'Niveau terminé !',VW/2,46,VH/2-70,a);
-      const got=levelGot(); banner(got===levelTotal?'Tous les boutons !':got+'/'+levelTotal+' boutons',VW/2,28,VH/2-20,a); }
+      if(allMode()&&raceWinner<0) banner('Boutons : J1 '+players[0].got+'/'+levelTotal+' · J2 '+players[1].got+'/'+levelTotal,VW/2,28,VH/2-20,a);
+      else { const got=allMode()?players[raceWinner].got:levelGot(); banner(got===levelTotal?'Tous les boutons !':got+'/'+levelTotal+' boutons',VW/2,28,VH/2-20,a); } }   // en Course : les boutons du gagnant
     if(stateT>70){ ctx.font='600 16px Fredoka, sans-serif'; ctx.textAlign='right'; ctx.fillStyle='#ffffffcc'; ctx.fillText('Saute pour continuer',VW-16,VH-16); }
   }
   if(state==='play'||state==='wait') players.forEach(p=>{ if(p.need>0&&!p.inTrain){ const cx=numPlayers===2?(order.indexOf(p)?VW*.75:VW*.25):VW/2, n=levelTotal-gotFor(p); banner((numPlayers===2&&!race?'Il vous manque ':'Il te manque ')+n+' bouton'+(n>1?'s':'')+' !',cx,30,VH/2+10); } });
