@@ -341,7 +341,7 @@ function loadLevel(i,showEnemies){
     else { grid[ty][tx]=ch; if(ch==='?'||ch==='o') levelTotal++; }
   });
   goalX=(L.width-10)*TILE; trainX=0; prevTrainX=0;
-  parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=false; sharedCam=0; raceWinner=-1;
+  parts=[]; bumps={}; levelStartBtn=[...pBtn]; split=race&&numPlayers===2; sharedCam=0; raceWinner=-1;
   buildLayer(L);
 }
 function makeEnemy(t,tx,ty){
@@ -588,7 +588,8 @@ function updCameras(){
   const clamp=(c,vw)=>Math.max(0,Math.min(c,W*TILE-vw));
   if(numPlayers===2){
     const [a,b]=players, d=Math.abs(a.x-b.x);
-    if(!split&&d>VW-260) split=true;
+    if(race){ split=true; }   // en course : toujours écran partagé, J1 à gauche, J2 à droite
+    else if(!split&&d>VW-260) split=true;
     else if(split&&d<VW/2-60){ split=false; sharedCam=Math.min(a.cam,b.cam); }
     if(!split){ const t=(a.x+b.x)/2+11-VW/2; sharedCam=clamp(sharedCam+(t-sharedCam)*.15,VW); a.cam=b.cam=sharedCam; return; }
   }
@@ -908,7 +909,7 @@ function draw(){
   main.setTransform(scale,0,0,scale,0,0); main.imageSmoothingEnabled=false;
   if(state==='menu'){ drawView(L,0,VW,menuCam); return; }
   let order=players;
-  if(numPlayers===2&&split){ order=players[0].x<=players[1].x?[players[0],players[1]]:[players[1],players[0]];
+  if(numPlayers===2&&split){ order=race||players[0].x<=players[1].x?[players[0],players[1]]:[players[1],players[0]];
     drawView(L,0,VW/2,order[0].cam); drawView(L,VW/2,VW/2,order[1].cam); ctx.fillStyle='#1d1630'; ctx.fillRect(VW/2-3,0,6,VH); }
   else drawView(L,0,VW,players[0].cam);
   drawHUD(L);
