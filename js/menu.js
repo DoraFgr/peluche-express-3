@@ -55,6 +55,9 @@ addEventListener('keydown',e=>{
   audio(); const c=e.code;
   if(state==='title'){ e.preventDefault(); held.add(c); showMenu(); return; }
   if(state!=='menu'&&!msg.classList.contains('show')&&GAMEKEYS.includes(c)) e.preventDefault();
+  // menu : flèches pour se déplacer (haut/bas = rangée par rangée)
+  if((state==='menu'||msg.classList.contains('show'))&&e.target.tagName!=='INPUT'&&/^Arrow/.test(c)){ e.preventDefault();
+    if(c==='ArrowUp') moveFocusV(-1); else if(c==='ArrowDown') moveFocusV(1); else moveFocus(c==='ArrowLeft'?-1:1); return; }
   if(!held.has(c)){
     if(state==='menu'&&!(race&&numPlayers===2)&&/^(Digit|Numpad)[1-5]$/.test(c)&&e.target.tagName!=='INPUT'){ save(); startGame(+c.slice(-1)); }
     else if(c==='KeyF'&&e.target.tagName!=='INPUT') goFullscreen();

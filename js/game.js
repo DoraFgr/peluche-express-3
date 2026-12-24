@@ -464,12 +464,14 @@ function btnIcon(x,y){ ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(x,y,10,
 // une pastille du HUD : [ {t:'texte'} | {btn:true} | {hearts:n} ]
 function pill(items,x,y,align){
   ctx.font='600 19px Fredoka, sans-serif'; ctx.textBaseline='middle';
-  const ws=items.map(it=>it.t!==undefined?ctx.measureText(it.t).width:it.btn?22:Math.min(it.hearts,6)*22);
+  // vies : jusqu'à 3 cœurs, puis un compteur « +2 » à côté
+  const extra=it=>it.hearts>3?'+'+(it.hearts-3):'';
+  const ws=items.map(it=>it.t!==undefined?ctx.measureText(it.t).width:it.btn?22:Math.min(it.hearts,3)*22+(extra(it)?ctx.measureText(extra(it)).width+4:0));
   const w=ws.reduce((a,b)=>a+b,0)+(items.length-1)*8+28, x0=align==='r'?x-w:align==='c'?x-w/2:x;
   rr(x0,y,w,34,17,'#1d1630bb'); let cx=x0+14;
   items.forEach((it,i)=>{ if(it.t!==undefined){ ctx.fillStyle=it.c||'#fff'; ctx.textAlign='left'; ctx.fillText(it.t,cx,y+18); }
     else if(it.btn) btnIcon(cx+10,y+17);
-    else for(let k=0;k<Math.min(it.hearts,6);k++) heart(cx+11+k*22,y+17,.85);
+    else { const n=Math.min(it.hearts,3); for(let k=0;k<n;k++) heart(cx+11+k*22,y+17,.85); if(extra(it)){ ctx.fillStyle='#ff9aa8'; ctx.textAlign='left'; ctx.fillText(extra(it),cx+n*22+4,y+18); } }
     cx+=ws[i]+8; });
 }
 function drawHUD(L){

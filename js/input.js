@@ -39,15 +39,26 @@ function readInputs(){
 }
 const padPrev={}, padAxis={};
 function focusables(){ return msg.classList.contains('show')?[...document.querySelectorAll('#msgB button')]:[...menuEl.querySelectorAll('button, label')]; }
+// haut / bas : on saute à la rangée d'au-dessus ou d'en dessous (la plus proche à l'horizontale)
+function moveFocusV(d){ const l=focusables(), a=document.activeElement; if(!l.includes(a)){ moveFocus(d); return; }
+  const r=a.getBoundingClientRect(), cx=r.left+r.width/2;
+  const c=l.filter(e=>e!==a).map(e=>({e,b:e.getBoundingClientRect()})).filter(({b})=>d>0?b.top>=r.bottom-4:b.bottom<=r.top+4);
+  if(!c.length){ moveFocus(d); return; }
+  const rowY=d>0?Math.min(...c.map(o=>o.b.top)):Math.max(...c.map(o=>o.b.bottom));
+  const row=c.filter(o=>d>0?o.b.top<rowY+12:o.b.bottom>rowY-12);
+  row.sort((p,q)=>Math.abs(p.b.left+p.b.width/2-cx)-Math.abs(q.b.left+q.b.width/2-cx))[0].e.focus(); }
 function moveFocus(d){ const l=focusables(); if(!l.length) return; const i=l.indexOf(document.activeElement); l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus(); }
 function padGlobal(){
   for(const g of pads()){
     const now=g.buttons.map(b=>b.pressed), prev=padPrev[g.index]||[], ed=i=>now[i]&&!prev[i];
-    const ax=g.axes[0]||0, ay=g.axes[1]||0, dir=(ax>.5||ay>.5)?1:(ax<-.5||ay<-.5)?-1:0;
+    const ax=g.axes[0]||0, ay=g.axes[1]||0, dir=Math.abs(ay)>Math.abs(ax)?(ay>.5?2:ay<-.5?-2:0):(ax>.5?1:ax<-.5?-1:0);   // ±1 gauche/droite, ±2 haut/bas
     if(state==='title'){ if(now.some((b,i)=>b&&!prev[i])) showMenu(); }
     else if(state==='menu'||msg.classList.contains('show')){
-      if(ed(12)||ed(14)||(dir<0&&padAxis[g.index]!==dir)) moveFocus(-1);
-      if(ed(13)||ed(15)||(dir>0&&padAxis[g.index]!==dir)) moveFocus(1);
+      const st=padAxis[g.index]!==dir;
+      if(ed(14)||(dir===-1&&st)) moveFocus(-1);
+      if(ed(15)||(dir===1&&st)) moveFocus(1);
+      if(ed(12)||(dir===-2&&st)) moveFocusV(-1);
+      if(ed(13)||(dir===2&&st)) moveFocusV(1);
       if(ed(0)){ const a=document.activeElement; if(focusables().includes(a)) a.click(); else moveFocus(1); }
       if(ed(9)&&state==='pause') togglePause();
     } else {
