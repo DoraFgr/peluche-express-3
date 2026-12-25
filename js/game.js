@@ -43,14 +43,12 @@ function dropPending(p){
   p.pend=[];
 }
 function die(p,fromFall){ if(p.dying||p.inTrain) return; dropPending(p); p.dying=fromFall?55:85; p.vy=fromFall?0:-9; p.vx=0; sfx.hurt(); rumble(p.i); }
-function respawnAtStart(p){ Object.assign(p,{x:(3+p.i*1.5)*TILE,y:GROUND*TILE-30,vx:0,vy:0,dying:0,inv:120,time:EXTREME_TIME*60,timeUp:false}); p.px=p.x; p.py=p.y; p.safe={x:p.x,y:p.y}; puff(p.x+11,p.y+15,12,'#fff'); }
+function respawnAtStart(p){ Object.assign(p,{x:(3+p.i*1.5)*TILE,y:GROUND*TILE-30,vx:0,vy:0,dying:0,inv:120}); p.px=p.x; p.py=p.y; p.safe={x:p.x,y:p.y}; puff(p.x+11,p.y+15,12,'#fff'); }
 function afterDeath(p){
   if(race&&numPlayers===2){
     if(p.mode===4){ p.lives--; if(p.lives<=0){ p.lives=0; p.dying=0; p.out=true; sfx.over(); checkRaceEnd(); return; } }   // plus de vies : on attend le prochain niveau
     respawnAtStart(p); return;
   }
-  if(mode===5){ state='over'; sfx.over();
-    showMsg(p.timeUp?'Temps écoulé !':'Partie finie','Le mode Extrême ne pardonne pas ! Tu es arrivé au niveau '+(levelIdx+1)+' sur '+LEVELS.length+'.',[['Réessayer',()=>startGame(5)],['Menu',showMenu,1]]); return; }
   if(mode===4){ lives--; if(lives<=0){ state='over'; sfx.over();
     showMsg('Partie finie','Tu as trouvé '+(pBtn[0]+pBtn[1])+' boutons. On réessaie ?',[['Réessayer',()=>startGame(4)],['Menu',showMenu,1]]); return; } }
   if(numPlayers===1){ pBtn=[...levelStartBtn]; loadLevel(levelIdx); }
@@ -92,8 +90,6 @@ function updPlayer(p){
   if(p.inTrain||p.out) return;
   if(p.dying){ p.vy+=.5; p.y+=p.vy; if(--p.dying<=0) afterDeath(p); return; }
   if(p.onPlat){ p.x+=p.onPlat.dx; p.y+=p.onPlat.dy; } p.onPlat=null;
-  if(p.mode===5&&!(race&&numPlayers===2)){ p.time--;   // pas de chrono en mode Course
- if(p.time===600) toast('Plus que 10 secondes !'); if(p.time<=0){ p.timeUp=true; die(p,false); return; } }
   const I=p.inp, fly=p.mode===1, max=SPEED, ice=LEVELS[levelIdx].ice&&p.onGround, acc=ice?.2:p.onGround?.55:.4;
   if(I.l&&!I.r){ p.vx=Math.max(p.vx-acc,-max); p.face=-1; }
   else if(I.r&&!I.l){ p.vx=Math.min(p.vx+acc,max); p.face=1; }
@@ -108,7 +104,6 @@ function updPlayer(p){
   const wasAir=!p.onGround, fallV=p.vy;
   p.walk+=Math.abs(p.vx);
   moveX(p); const b0=p.y+p.h; moveY(p);
-  if(p.y<6){ p.y=6; if(p.vy<0) p.vy=0; }   // plafond : on ne sort pas par le haut de l'écran
   // plateformes qui bougent : on peut atterrir dessus par le haut
   if(!p.onGround&&p.vy>=0) for(const pl of plats) if(p.x+p.w>pl.x+3&&p.x<pl.x+pl.w-3&&b0<=pl.y+2&&p.y+p.h>=pl.y){ p.y=pl.y-p.h; p.vy=0; p.onGround=true; p.onPlat=pl; break; }
   if(p.onGround&&wasAir&&fallV>7) puff(p.x+p.w/2,p.y+p.h,5,'#ffffffaa');
@@ -418,6 +413,9 @@ function drawPlayer(p){
   if(p.inTrain||p.out) return;
   if(p.inv>0&&!p.dying&&(T>>2)%2) return;
   const x=Math.round(p.x+p.w/2-16), y=Math.round(p.y+p.h-32);
+  if(y+32<0){   // sauté plus haut que l'écran : une petite flèche montre où il est
+    ctx.fillStyle=numPlayers===2?(p.i?'#3a86ff':'#ef4b4b'):'#ffd23f'; ctx.strokeStyle='#1d1630'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x+16,4); ctx.lineTo(x+6,20); ctx.lineTo(x+26,20); ctx.closePath(); ctx.fill(); ctx.stroke(); return; }
   let fr='stand'; if(p.dying||!p.onGround) fr='jump'; else if(Math.abs(p.vx)>.3) fr=(Math.floor(p.walk/14)%2)?'walk1':'walk2';
   if(p.mode===1){ const flap=(!p.onGround&&p.inp.j)?Math.sin(T*.35)*.35:.15; ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb3d1'; ctx.lineWidth=2;
     for(const s of [-1,1]){ ctx.save(); ctx.translate(x+16-p.face*4,y+18); ctx.rotate(s*(-.6-flap)); ctx.beginPath(); ctx.ellipse(s*10,-4,11,6,0,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); } }
@@ -489,9 +487,8 @@ function drawHUD(L){
   }
   pill([{btn:true},{t:allMode()?'J1 '+players[0].got+' · J2 '+players[1].got+' / '+levelTotal:levelGot()+'/'+levelTotal}],12,10,'l');   // en Course : chacun ses boutons
   pill([{t:lvl}],VW/2,10,'c');
-  const it=[{t:MODES[mode-1].name}]; if(mode===4) it.push({hearts:lives}); if(mode===5) it.push(timeItem(players.reduce((a,b)=>a.time<b.time?a:b))); pill(it,VW-12,10,'r');
+  const it=[{t:MODES[mode-1].name}]; if(mode===4) it.push({hearts:lives}); pill(it,VW-12,10,'r');
 }
-function timeItem(p){ const s=Math.max(0,Math.ceil(p.time/60)); return {t:Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),c:s<=10?'#ff6b6b':'#ffd23f'}; }
 function banner(text,cx=VW/2,size=46,y=VH/2-40,a=1){ ctx.globalAlpha=a; ctx.font=`700 ${size}px Fredoka, sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=8; ctx.strokeStyle='#1d1630'; ctx.strokeText(text,cx,y); ctx.fillStyle='#ffd23f'; ctx.fillText(text,cx,y); ctx.globalAlpha=1; }
 function drawView(L,vx,vw,cam,viewer){   // viewer : le joueur de cette moitié d'écran
   ctx.save(); ctx.beginPath(); ctx.rect(vx,0,vw,VH); ctx.clip(); ctx.translate(vx,0);
@@ -535,7 +532,7 @@ function draw(){
     if(p.out) banner('Plus de vies !',cx,36,VH/2-70);
     else if(p.inTrain) banner(race?'Arrivé premier !':'Dans le train !',cx,32,VH/2-70);
     else { banner('Vite ! '+Math.ceil(waitT/60),cx,32,VH/2-90); banner('Le train va partir',cx,18,VH/2-60); } });
-  if(state!=='clear') players.forEach(p=>{ if(!p.dying) return; const t=p.mode===4?'Oups ! '+Math.max(0,(race?p.lives:lives)-1)+' vies':p.timeUp?'Temps écoulé !':'Oups !';
+  if(state!=='clear') players.forEach(p=>{ if(!p.dying) return; const t=p.mode===4?'Oups ! '+Math.max(0,(race?p.lives:lives)-1)+' vies':'Oups !';
     if(numPlayers===1) banner(mode===4?t:'Oups ! On réessaie');
     else if(split) banner(t,order.indexOf(p)?VW*.75:VW*.25,32);
     else banner('J'+(p.i+1)+' : '+t,VW/2,36); });

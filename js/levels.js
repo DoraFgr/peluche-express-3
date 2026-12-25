@@ -104,9 +104,8 @@ const MODES = [
   {n:2, name:'Sans monstres', d:'Saut normal, pas de monstres. Si tu tombes dans un trou, tu reviens là où tu étais.'},
   {n:3, name:'Monstres',      d:'Les monstres sont là. Touché ou tombé : retour au début du niveau. Essais illimités.'},
   {n:4, name:'Classique',     d:'Monstres, trous et 3 vies chacun. Plus de vies : la partie est finie (en Course : tu attends le prochain niveau).'},
-  {n:5, name:'Extrême',       d:'Pour les vrais pros : 3 fois plus de monstres, très rapides, qui sautent, reviennent et te poursuivent. 90 secondes par niveau, une seule vie.'},
+  {n:5, name:'Extrême',       d:'Pour les vrais pros : 3 fois plus de monstres, très rapides, qui sautent, reviennent et te poursuivent. Touché ou tombé : retour au début du niveau.'},
 ];
-const EXTREME_TIME=90;  // secondes par niveau en mode Extrême
 
 /* ---- réglages ---- */
 const JUMP=13.2, PILLOW=17, SPEED=4.6;   // une seule vitesse : pas de bouton pour courir
