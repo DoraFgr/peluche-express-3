@@ -97,7 +97,9 @@ function updPlayer(p){
   if(Math.abs(p.vx)>max) p.vx-=Math.sign(p.vx)*.25;
   p.coyote = p.onGround?(p.mode===5?2:6):p.coyote-1;
   if(p.jumpBuf>0) p.jumpBuf--;
-  if(p.jumpBuf>0&&p.coyote>0){ p.vy=-JUMP; p.coyote=0; p.jumpBuf=0; sfx.jump(); }
+  if(p.jumpBuf>0&&p.coyote>0){ p.vy=-JUMP; p.coyote=0; p.jumpBuf=0; p.btnJump=true; sfx.jump(); }
+  if(p.vy>=0) p.btnJump=false;
+  if(p.btnJump&&!I.j&&p.vy<-6) p.vy=-6;   // lâcher le saut le coupe net (petit saut précis). Pas pour les coussins ni les monstres écrasés
   p.vy+=(p.vy<0&&I.j)?.5:1;
   if(fly&&I.j&&p.vy>1.3){ p.vy=1.3; if(T%20===0) sfx.flap(); }   // mode Vol : on plane doucement en gardant le saut
   p.vy=Math.min(p.vy,12);
@@ -109,7 +111,7 @@ function updPlayer(p){
   if(p.onGround&&wasAir&&fallV>7) puff(p.x+p.w/2,p.y+p.h,5,'#ffffffaa');
   if(p.head) hitBlock(p,p.head[0],p.head[1]);
   if(p.y<-80){ p.y=-80; p.vy=Math.max(p.vy,0); }
-  if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE); for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++) if(tile(tx,ty)==='^'){ p.vy=-PILLOW; p.onGround=false; sfx.boing(); bumps[tx+','+ty]=12; break; } }
+  if(p.onGround){ const ty=Math.floor((p.y+p.h+1)/TILE); for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++) if(tile(tx,ty)==='^'){ p.vy=-PILLOW; p.btnJump=false; p.onGround=false; sfx.boing(); bumps[tx+','+ty]=12; break; } }
   for(let ty=Math.floor(p.y/TILE);ty<=Math.floor((p.y+p.h-1)/TILE);ty++) for(let tx=Math.floor(p.x/TILE);tx<=Math.floor((p.x+p.w-1)/TILE);tx++)
     if(tile(tx,ty)==='o'){ const k=tx+','+ty;
       if(allMode()){ if(!p.taken.has(k)){ p.taken.add(k); addButton(p,tx*TILE+16,ty*TILE+16,{tx,ty,c:'o'}); } }
@@ -126,7 +128,7 @@ function updPlayer(p){
       if(onTop){ e.dead=30; stomped=true; for(let i=0;i<6;i++) part({x:e.x+e.w/2,y:e.y,vx:(Math.random()-.5)*5,vy:-Math.random()*4,g:.2,life:28,max:28,kind:'star',color:'#ffd23f'}); }
       else if(!(p.inv>0)&&!(p.grace>0)&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-6},{x:e.x+4,y:e.y+5,w:e.w-8,h:e.h-8})){ die(p,false); return; }
     }
-    if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.grace=12; sfx.stomp(); } }
+    if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.btnJump=false; p.grace=12; sfx.stomp(); } }
   if(p.y>ROWS*TILE+30){
     if(p.mode<=2){ dropPending(p); p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
     else { die(p,true); return; }
