@@ -33,7 +33,7 @@ const touch={l:false,r:false,j:false,run:false};
 const viewW=()=>numPlayers===2&&split?VW/2:VW;
 const modeOf=i=>race&&numPlayers===2?raceModes[i]:mode;
 
-function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,grace:0,pend:[],taken:new Set(),need:0,lives:3,out:false,time:EXTREME_TIME*60,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
+function newPlayer(i){ const p={i,mode:modeOf(i),x:(3+i*1.5)*TILE,y:GROUND*TILE-30,w:22,h:30,vx:0,vy:0,onGround:false,coyote:0,face:1,walk:0,inv:0,inTrain:false,dying:0,jumpBuf:0,prevJ:true,cam:0,got:0,grace:0,pend:[],taken:new Set(),need:0,lives:3,out:false,inp:{l:0,r:0,j:0,run:0}}; p.safe={x:p.x,y:p.y}; return p; }
 
 function loadLevel(i,showEnemies){
   levelIdx=i; const L=LEVELS[i]; W=L.width+TRACK;
