@@ -85,7 +85,7 @@ function nextLevel(){
   } else showMsg('Bravo !','Les '+LEVELS.length+' niveaux sont finis ! '+total+' boutons trouvés sur '+allTotal+'. Le petit train est rentré !',[['Rejouer',showMenu]],END_IMG);
 }
 let pausedFrom='play';
-function togglePause(){ if(state==='play'||state==='wait'){ pausedFrom=state; state='pause'; showMsg('Pause','Petite pause.',[['Continuer',togglePause],['Menu',showMenu,1]]); } else if(state==='pause'){ state=pausedFrom; hideMsg(); document.activeElement?.blur?.(); } }
+function togglePause(){ if(state==='play'||state==='wait'){ pausedFrom=state; state='pause'; showMsg('Pause','Petite pause.',[['Continuer',togglePause]]); } else if(state==='pause'){ state=pausedFrom; hideMsg(); document.activeElement?.blur?.(); } }
 
 /* ---------- mise à jour ---------- */
 function updPlayer(p){
