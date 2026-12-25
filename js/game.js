@@ -20,7 +20,7 @@ function startGame(m){
   if(!document.fullscreenElement&&navigator.userActivation?.isActive) goFullscreen(true);
   audio(); if(m) mode=m; pBtn=[0,0]; allTotal=0; wins=[0,0]; lives=3*numPlayers; players=[];
   hideMsg(); stage.classList.remove('menu'); loadLevel(Math.min(startLvl,unlocked)); state='play'; document.activeElement?.blur?.();
-  track('partie-commencee');
+  resetLevelStats(); track('partie-commencee');
 }
 // écran titre : le petit train passe avec tous les copains
 let titleX=-420;
@@ -34,7 +34,7 @@ function drawTitle(){
   banner('Les copains en peluche prennent le petit train',VW/2,24,VH/2-62);
   banner('Appuie sur un bouton pour jouer',VW/2,30,VH/2+10);   // fixe : pas de clignotement
 }
-function showMenu(){ if(['play','wait','pause','clear'].includes(state)) track('partie-quittee',{niveau:levelIdx+1});
+function showMenu(){ if(['play','wait','pause','clear'].includes(state)) track('partie-quittee',Object.assign({niveau:levelIdx+1},levelStats()));
   state='menu'; hideMsg(); players=[]; loadLevel(startLvl,true); menuCam=prevMenuCam=0; stage.classList.add('menu'); renderMenu();
   menuEl.querySelector('[data-act=go]')?.focus({preventScroll:true}); }   // « C'est parti ! » est prêt
 // bouton pas sécurisé : il retourne à sa place
@@ -44,14 +44,14 @@ function dropPending(p){
     puff(b.tx*TILE+16,b.ty*TILE+16,8,'#ffd23f'); }
   p.pend=[];
 }
-function die(p,fromFall){ if(p.dying||p.inTrain) return; dropPending(p); p.dying=fromFall?55:85; p.vy=fromFall?0:-9; p.vx=0; sfx.hurt(); rumble(p.i); }
+function die(p,fromFall){ if(p.dying||p.inTrain) return; lvlDeaths[p.i]++; dropPending(p); p.dying=fromFall?55:85; p.vy=fromFall?0:-9; p.vx=0; sfx.hurt(); rumble(p.i); }
 function respawnAtStart(p){ Object.assign(p,{x:(3+p.i*1.5)*TILE,y:GROUND*TILE-30,vx:0,vy:0,dying:0,inv:120}); p.px=p.x; p.py=p.y; p.safe={x:p.x,y:p.y}; puff(p.x+11,p.y+15,12,'#fff'); }
 function afterDeath(p){
   if(race&&numPlayers===2){
     if(p.mode===4){ p.lives--; if(p.lives<=0){ p.lives=0; p.dying=0; p.out=true; sfx.over(); checkRaceEnd(); return; } }   // plus de vies : on attend le prochain niveau
     respawnAtStart(p); return;
   }
-  if(mode===4){ lives--; if(lives<=0){ state='over'; sfx.over(); track('partie-perdue',{niveau:levelIdx+1,boutons:pBtn[0]+pBtn[1]});
+  if(mode===4){ lives--; if(lives<=0){ state='over'; sfx.over(); track('partie-perdue',Object.assign({niveau:levelIdx+1,boutons:pBtn[0]+pBtn[1]},levelStats()));
     showMsg('Partie finie','Tu as trouvé '+(pBtn[0]+pBtn[1])+' boutons. On réessaie ?',[['Réessayer',()=>startGame(4)],['Menu',showMenu,1]]); return; } }
   if(numPlayers===1){ pBtn=[...levelStartBtn]; loadLevel(levelIdx); }
   else respawnAtStart(p);
@@ -73,12 +73,12 @@ function startClear(winner){
   if(numPlayers===2){ split=false; players[1].cam=players[0].cam; }   // tout le monde est dans le train : un seul grand écran
   state='clear'; stateT=0; trainX=0; prevTrainX=0; allTotal+=levelTotal;
   track('niveau-fini',Object.assign({niveau:levelIdx+1,nom:LEVELS[levelIdx].name,boutonsMax:levelTotal},
-    allMode()?{boutonsJ1:players[0].got,boutonsJ2:players[1].got,gagnant:raceWinner<0?'aucun':'J'+(raceWinner+1)}:{boutons:levelGot()}));
+    allMode()?{boutonsJ1:players[0].got,boutonsJ2:players[1].got,gagnant:raceWinner<0?'aucun':'J'+(raceWinner+1)}:{boutons:levelGot()},levelStats()));
   players.forEach(p=>{p.inTrain=true;p.dying=0;}); sfx.clear();
   for(let i=0;i<40;i++) confetti(goalX+60,GROUND*TILE-120);
 }
 function nextLevel(){
-  if(levelIdx+1<LEVELS.length){ loadLevel(levelIdx+1); state='play'; return; }
+  if(levelIdx+1<LEVELS.length){ loadLevel(levelIdx+1); resetLevelStats(); state='play'; return; }
   track('jeu-termine',Object.assign({boutonsMax:allTotal},allMode()?{boutonsJ1:pBtn[0],boutonsJ2:pBtn[1],victoiresJ1:wins[0],victoiresJ2:wins[1]}:{boutons:pBtn[0]+pBtn[1]}));
   state='win'; for(let i=0;i<120;i++) confetti(players[0].cam+Math.random()*viewW(),-10);
   const total=pBtn[0]+pBtn[1];
@@ -135,7 +135,7 @@ function updPlayer(p){
     }
     if(stomped){ p.vy=I.j?-JUMP*.85:-7.5; p.btnJump=false; p.grace=12; sfx.stomp(); } }
   if(p.y>ROWS*TILE+30){
-    if(p.mode<=2){ dropPending(p); p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
+    if(p.mode<=2){ lvlDeaths[p.i]++; dropPending(p); p.x=p.safe.x; p.y=p.safe.y; p.vx=0; p.vy=0; p.inv=90; p.px=p.x; p.py=p.y; sfx.pop(); puff(p.x+p.w/2,p.y+p.h/2,14,'#ffffff'); }
     else { die(p,true); return; }
   }
   if(p.need>0) p.need--;
@@ -212,7 +212,7 @@ function stepInner(){
   if(state==='win'){ updParts(); if(T%6===0) confetti(players[0].cam+Math.random()*viewW(),-10); return; }
   if(state==='clear'){ updTrain(); return; }
   if(state==='wait'){ if(waitT%60===0&&waitT<=300&&waitT>0) tone(880,.08,'square',.04); if(--waitT<=0){ startClear(null); return; } }
-  readInputs(); updPlats();
+  lvlFrames++; readInputs(); updPlats();
   for(const p of players){ updPlayer(p); if(state!=='play'&&state!=='wait') return; }
   updEnemies(); updParts(); updCameras();
 }
