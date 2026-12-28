@@ -9,7 +9,7 @@ const root = __dirname;
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const MIME = { '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const MIME = { '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
 const dataUrl = f => 'data:' + MIME[path.extname(f).toLowerCase()] + ';base64,' + fs.readFileSync(path.join(root, f)).toString('base64');
 // images/... écrites dans le code ou la page deviennent des images intégrées
 const inlineImages = s => s.replace(/(['"])(images\/[^'"]+\.(?:png|jpe?g|gif|webp|svg))\1/gi, (m, q, f) => q + dataUrl(f) + q);
@@ -24,6 +24,8 @@ html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => {
   return '<script>\n' + code + '</script>';
 });
 html = inlineImages(html);
+// les musiques music/... deviennent aussi des sons intégrés
+html = html.replace(/(['"])(music\/[^'"]+\.(?:ogg|mp3|m4a))\1/gi, (m, q, f) => fs.existsSync(path.join(root, f)) ? q + dataUrl(f) + q : m);
 
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 const out = path.join(root, 'dist', 'peluche-express-3.html');

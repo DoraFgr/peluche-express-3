@@ -80,8 +80,24 @@ const SONGS={
     mel:[64,64,67,64,71,0,69,67,64,64,67,64,72,71,69,0,64,64,67,64,71,0,74,72,71,69,67,66,64,0,0,0], bass:[40,40,40,43,40,40,45,47]},
 };
 const song=()=>SONGS[(LEVELS[levelIdx]||{}).name]||SONGS['Prairie aux boutons'];
+/* --- vraies musiques (fichiers dans le dossier music/) : si un niveau a un fichier, on le joue en boucle
+       à la place de la petite mélodie. Mets le nom du fichier ici (ex. 'music/noel.ogg'). --- */
+const MUSIC_FILES={
+  // 'Village de Noël':'music/noel.ogg',
+};
+const MUSIC_VOL=.45;               // plus bas que les bruitages
+let mEl=null, mSrc='';
+const musicFile=()=>MUSIC_FILES[(LEVELS[levelIdx]||{}).name]||'';
+function musicFileTick(){
+  const f=musicFile(), on=!muted&&(state==='play'||state==='wait'||state==='clear');
+  if(!f||!on){ if(mEl&&!mEl.paused) mEl.pause(); if(state==='menu'||state==='title'||state==='over'||state==='win') mSrc=''; return; }
+  if(!mEl){ mEl=new Audio(); mEl.loop=true; mEl.volume=MUSIC_VOL; }
+  if(mSrc!==f){ mSrc=f; mEl.src=f; mEl.currentTime=0; }   // nouveau niveau : on recommence au début
+  if(mEl.paused) mEl.play().catch(()=>{});
+}
+setInterval(musicFileTick,250);
 function musicTick(){ const S=song();
-  if(AC&&!muted&&(state==='play'||state==='wait')){
+  if(AC&&!muted&&!musicFile()&&(state==='play'||state==='wait')){
     const d=S.ms/1000, n=S.mel[mStep%S.mel.length]; if(n) note(S.w,n,d,S.v);
     if(mStep%4===0) note(S.bw,S.bass[(mStep/4|0)%S.bass.length]+(S.bw==='strings'?12:0),d*3,S.bw==='strings'?.09:.16);
     if(S.bell&&mStep%4===2) note('bell',88+(mStep%8?0:4),d,.025);
