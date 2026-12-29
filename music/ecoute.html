@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peluche Express 3 – Écouter les musiques</title>
+<!-- Statistiques sans cookies (Umami), seulement sur le site en ligne -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="b28f88f8-b6d0-4a0a-97da-a02e249e5739" data-domains="dorafgr.github.io"></script>
 <style>
 body{font-family:system-ui,sans-serif;background:#2b3f6b;color:#fff8ee;margin:0;padding:24px}
 h1{margin:0 0 6px;font-size:28px}
@@ -81,8 +83,13 @@ function draw(){
 }
 function nextTodo(i,d){ for(let k=0;k<SONGS.length;k++){ const j=((i+d*k)%SONGS.length+SONGS.length)%SONGS.length; if(!done(j)) return j; } return -1; }
 function go(i,d=1){ if(i!==cur&&done((i+SONGS.length)%SONGS.length)&&d){ const j=nextTodo(i,d); if(j<0){ a.pause(); return; } i=j; } cur=(i+SONGS.length)%SONGS.length; a.src=SONGS[cur][1]; a.play().catch(()=>{}); draw(); }
-a.ontimeupdate=()=>{ if(short.checked&&a.currentTime>=45) go(cur+1); };
-a.onended=()=>go(cur+1);
+// statistiques : chaque chanson compte une seule fois par visite (jouée, puis écoutée jusqu'au bout ou 45 s)
+const counted=new Set();
+function track(name){ const k=name+cur; if(cur<0||counted.has(k)) return; counted.add(k);
+  try{ if(window.umami) window.umami.track(name,{niveau:SONGS[cur][0],chanson:SONGS[cur][2]}); }catch(e){} }
+a.onplaying=()=>track('musique-jouee');
+a.ontimeupdate=()=>{ if(short.checked&&a.currentTime>=45){ track('musique-ecoutee'); go(cur+1); } };
+a.onended=()=>{ track('musique-ecoutee'); go(cur+1); };
 document.getElementById('play').onclick=()=>{ if(cur<0) go(0); else if(a.paused) a.play(); else a.pause(); };
 document.getElementById('next').onclick=()=>go(cur+1);
 document.getElementById('prev').onclick=()=>go(cur-1,-1);
