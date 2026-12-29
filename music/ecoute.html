@@ -26,11 +26,12 @@ li .note button.sel{background:#7cc47c}
 li .note button.sel.no{background:#e08a8a}
 audio{width:100%;max-width:760px;margin-bottom:16px}
 #sum{max-width:760px;white-space:pre-wrap;background:#1f2f52;border-radius:12px;padding:12px 16px;margin-top:14px}
+body:not(.local) .vote{display:none}
 </style>
 </head>
 <body>
 <h1>🚂 Les musiques du jeu</h1>
-<p class="sub">Écoute-les une après l'autre. Clique sur une musique pour la jouer. 👍 / 👎 pour noter. Les musiques déjà validées (en pâle) sont sautées.</p>
+<p class="sub">Écoute-les une après l'autre. Clique sur une musique pour la jouer.<span class="vote"> 👍 / 👎 pour noter. Les musiques déjà validées (en pâle) sont sautées.</span></p>
 <div class="ctrl">
   <button id="prev" class="alt">⏮ Précédente</button>
   <button id="play">▶ Jouer</button>
@@ -39,8 +40,8 @@ audio{width:100%;max-width:760px;margin-bottom:16px}
 </div>
 <audio id="a" controls></audio>
 <ol id="list"></ol>
-<div id="sum"></div>
-<p><button id="copy">📋 Copier le résultat</button></p>
+<div id="sum" class="vote"></div>
+<p class="vote"><button id="copy">📋 Copier le résultat</button></p>
 <script>
 const SONGS=[
   ['Village de Noël','noel.mp3','Dreamy Flashback'],
@@ -55,15 +56,18 @@ const SONGS=[
 ];
 const a=document.getElementById('a'), list=document.getElementById('list'), short=document.getElementById('short');
 let cur=-1;
+// les votes ne servent que sur notre ordinateur : en ligne, la page sert juste à écouter et partager
+const VOTE=location.protocol==='file:';
+document.body.classList.toggle('local',VOTE);
 // les votes sont gardés par titre de chanson : une chanson qui ne change pas garde son vote
 const KEY='pe3_votes', saved=JSON.parse(localStorage.getItem(KEY)||'{}');
 for(const t of ['Village Consort','Glitter Blast','Frost Waltz (Alternate)','Mining by Moonlight','Dreamy Flashback','Carpe Diem','Thatched Villagers','Call to Adventure']) if(!saved[t]) saved[t]='oui';   // déjà aimées
 const vote={}; SONGS.forEach((s,i)=>{ if(saved[s[2]]) vote[i]=saved[s[2]]; });
-const done=i=>vote[i]==='oui';   // déjà validée : on ne la rejoue pas
+const done=i=>VOTE&&vote[i]==='oui';   // déjà validée : on ne la rejoue pas
 SONGS.forEach(([lvl,f,t],i)=>{
   const li=document.createElement('li');
   li.innerHTML=`<div class="t"><b>${i+1}. ${lvl}</b><small>« ${t} » · Kevin MacLeod</small></div>
-    <div class="note"><button data-v="oui">👍 J'aime</button><button data-v="non" class="no">👎 À changer</button></div>`;
+    <div class="note vote"><button data-v="oui">👍 J'aime</button><button data-v="non" class="no">👎 À changer</button></div>`;
   li.onclick=e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v){ vote[i]=v; saved[SONGS[i][2]]=v; localStorage.setItem(KEY,JSON.stringify(saved)); draw(); return; } go(i,0); };
   list.appendChild(li);
 });
