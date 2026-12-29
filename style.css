@@ -26,6 +26,8 @@ header p{margin:0;opacity:.9}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .row.gorow{justify-content:center;margin:22px 0 8px}   /* « C'est parti ! » : bien séparé, au centre */
 .gorow .go{font-size:26px;padding:14px 44px}
+.credits{text-align:center;font-size:12px;opacity:.6;margin:6px 0 0}
+.credits a{color:inherit}
 .hero{background:var(--card);color:var(--ink);border:4px solid transparent;border-radius:14px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:600 15px Fredoka,sans-serif;min-width:84px;min-height:44px}
 .hero canvas{width:54px;height:65px}
 .hero.on,.chip.on{border-color:var(--red);transform:translateY(-2px)}

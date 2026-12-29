@@ -82,10 +82,19 @@ const SONGS={
 const song=()=>SONGS[(LEVELS[levelIdx]||{}).name]||SONGS['Prairie aux boutons'];
 /* --- vraies musiques (fichiers dans le dossier music/) : si un niveau a un fichier, on le joue en boucle
        à la place de la petite mélodie. Mets le nom du fichier ici (ex. 'music/noel.ogg'). --- */
+// Musiques de Kevin MacLeod (incompetech.com), licence Creative Commons Attribution 4.0 : voir music/CREDITS.txt
 const MUSIC_FILES={
-  // 'Village de Noël':'music/noel.ogg',
+  'Village de Noël':     'music/noel.mp3',       // Dreamy Flashback
+  'Prairie aux boutons': 'music/prairie.mp3',    // Carpe Diem
+  'La Forêt':            'music/foret.mp3',      // Thatched Villagers
+  'Fort des oreillers':  'music/oreillers.mp3',  // Glitter Blast
+  'Montagne enneigée':   'music/neige.mp3',      // Frost Waltz (Alternate)
+  'Nuages de bonbons':   'music/bonbons.mp3',    // Teddy Bear Waltz
+  'Le Petit Château':    'music/chateau.mp3',    // Village Consort
+  'Nuit étoilée':        'music/nuit.mp3',       // Mining by Moonlight
+  'Montagne de braise':  'music/braise.mp3',     // Call to Adventure
 };
-const MUSIC_VOL=.45;               // plus bas que les bruitages
+const MUSIC_VOL=.35;               // plus bas que les bruitages
 let mEl=null, mSrc='';
 const musicFile=()=>MUSIC_FILES[(LEVELS[levelIdx]||{}).name]||'';
 function musicFileTick(){

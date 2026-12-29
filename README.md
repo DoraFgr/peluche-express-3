@@ -17,3 +17,7 @@ Le livret à imprimer est dans `livret/`.
 
 La suite de [Peluche Express](https://github.com/DoraFgr/Peluche-Express).
 Police : Fredoka (SIL Open Font License).
+
+## Musique
+
+Les musiques sont de Kevin MacLeod ([incompetech.com](https://incompetech.com)), sous licence [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). La liste par niveau est dans [music/CREDITS.txt](music/CREDITS.txt).

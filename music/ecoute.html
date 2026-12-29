@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peluche Express 3 – Écouter les musiques</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#2b3f6b;color:#fff8ee;margin:0;padding:24px}
+h1{margin:0 0 6px;font-size:28px}
+p.sub{margin:0 0 18px;opacity:.75}
+.ctrl{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+button{font:600 16px system-ui;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:#f0c25a;color:#2a2030}
+button.alt{background:#fff8ee}
+label{opacity:.85}
+ol{list-style:none;padding:0;margin:0;max-width:760px}
+li{background:#fff8ee;color:#2a2030;border-radius:14px;padding:12px 16px;margin-bottom:10px;border:4px solid transparent;cursor:pointer}
+li.on{border-color:#e05a5a}
+li.ok{opacity:.55}
+li.ok small::after{content:' · ✔ déjà validée'}
+li .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+li b{font-size:18px}
+li small{opacity:.7}
+li .note{margin-top:8px;display:flex;gap:6px}
+li .note button{padding:4px 10px;font-size:14px;background:#eee3d3}
+li .note button.sel{background:#7cc47c}
+li .note button.sel.no{background:#e08a8a}
+audio{width:100%;max-width:760px;margin-bottom:16px}
+#sum{max-width:760px;white-space:pre-wrap;background:#1f2f52;border-radius:12px;padding:12px 16px;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>🚂 Les musiques du jeu</h1>
+<p class="sub">Écoute-les une après l'autre. Clique sur une musique pour la jouer. 👍 / 👎 pour noter. Les musiques déjà validées (en pâle) sont sautées.</p>
+<div class="ctrl">
+  <button id="prev" class="alt">⏮ Précédente</button>
+  <button id="play">▶ Jouer</button>
+  <button id="next" class="alt">Suivante ⏭</button>
+  <label><input type="checkbox" id="short" checked> Seulement 45 secondes de chaque</label>
+</div>
+<audio id="a" controls></audio>
+<ol id="list"></ol>
+<div id="sum"></div>
+<p><button id="copy">📋 Copier le résultat</button></p>
+<script>
+const SONGS=[
+  ['Village de Noël','noel.mp3','Dreamy Flashback'],
+  ['Prairie aux boutons','prairie.mp3','Carpe Diem'],
+  ['La Forêt','foret.mp3','Thatched Villagers'],
+  ['Fort des oreillers','oreillers.mp3','Glitter Blast'],
+  ['Montagne enneigée','neige.mp3','Frost Waltz (Alternate)'],
+  ['Nuages de bonbons','bonbons.mp3','Teddy Bear Waltz'],
+  ['Le Petit Château','chateau.mp3','Village Consort'],
+  ['Nuit étoilée','nuit.mp3','Mining by Moonlight'],
+  ['Montagne de braise','braise.mp3','Call to Adventure'],
+];
+const a=document.getElementById('a'), list=document.getElementById('list'), short=document.getElementById('short');
+let cur=-1;
+// les votes sont gardés par titre de chanson : une chanson qui ne change pas garde son vote
+const KEY='pe3_votes', saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+for(const t of ['Village Consort','Glitter Blast','Frost Waltz (Alternate)','Mining by Moonlight','Dreamy Flashback','Carpe Diem','Thatched Villagers','Call to Adventure']) if(!saved[t]) saved[t]='oui';   // déjà aimées
+const vote={}; SONGS.forEach((s,i)=>{ if(saved[s[2]]) vote[i]=saved[s[2]]; });
+const done=i=>vote[i]==='oui';   // déjà validée : on ne la rejoue pas
+SONGS.forEach(([lvl,f,t],i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<div class="t"><b>${i+1}. ${lvl}</b><small>« ${t} » · Kevin MacLeod</small></div>
+    <div class="note"><button data-v="oui">👍 J'aime</button><button data-v="non" class="no">👎 À changer</button></div>`;
+  li.onclick=e=>{ const v=e.target.dataset&&e.target.dataset.v; if(v){ vote[i]=v; saved[SONGS[i][2]]=v; localStorage.setItem(KEY,JSON.stringify(saved)); draw(); return; } go(i,0); };
+  list.appendChild(li);
+});
+function draw(){
+  [...list.children].forEach((li,i)=>{ li.classList.toggle('on',i===cur); li.classList.toggle('ok',done(i));
+    li.querySelectorAll('.note button').forEach(b=>b.classList.toggle('sel',vote[i]===b.dataset.v)); });
+  const todo=SONGS.filter((s,i)=>!vote[i]).map(s=>'- '+s[0]);
+  const no=SONGS.filter((s,i)=>vote[i]==='non').map(s=>'- '+s[0]+' (« '+s[2]+' »)');
+  const yes=SONGS.filter((s,i)=>vote[i]==='oui').length;
+  document.getElementById('sum').textContent=`J'aime : ${yes} / ${SONGS.length}`+(no.length?`\nÀ changer :\n${no.join('\n')}`:'')+(todo.length?`\nPas encore notées :\n${todo.join('\n')}`:'');
+}
+function nextTodo(i,d){ for(let k=0;k<SONGS.length;k++){ const j=((i+d*k)%SONGS.length+SONGS.length)%SONGS.length; if(!done(j)) return j; } return -1; }
+function go(i,d=1){ if(i!==cur&&done((i+SONGS.length)%SONGS.length)&&d){ const j=nextTodo(i,d); if(j<0){ a.pause(); return; } i=j; } cur=(i+SONGS.length)%SONGS.length; a.src=SONGS[cur][1]; a.play().catch(()=>{}); draw(); }
+a.ontimeupdate=()=>{ if(short.checked&&a.currentTime>=45) go(cur+1); };
+a.onended=()=>go(cur+1);
+document.getElementById('play').onclick=()=>{ if(cur<0) go(0); else if(a.paused) a.play(); else a.pause(); };
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1,-1);
+document.getElementById('copy').onclick=()=>{ navigator.clipboard.writeText(document.getElementById('sum').textContent).then(()=>{ document.getElementById('copy').textContent='✔ Copié ! Colle-le à Claude'; }); };
+a.onplay=()=>document.getElementById('play').textContent='⏸ Pause';
+a.onpause=()=>document.getElementById('play').textContent='▶ Jouer';
+draw();
+</script>
+</body>
+</html>

@@ -21,6 +21,7 @@ function renderMenu(){
   }
   if(!(numPlayers===2&&race)) h+=`<h2>Choisis un mode</h2><div class="modes">${MODES.map(m=>`<button class="mode${mode===m.n?' on':''}" data-act="mode" data-v="${m.n}" data-p=""><b><span>${m.n}</span>${m.name}</b>${m.d}</button>`).join('')}</div>`;
   h+=`<div class="row gorow"><button class="go" data-act="go" data-v="" data-p="">C'est parti !</button></div>`;   // toujours là : on choisit, puis on part
+  h+=`<p class="credits">Musique : Kevin MacLeod (incompetech.com), licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" tabindex="-1">CC BY 4.0</a></p>`;
   menuEl.innerHTML=h;
   menuEl.querySelectorAll('.hero').forEach(el=>{ const g=el.querySelector('canvas').getContext('2d'), id=el.dataset.v;
     if(id!=='custom'||customImg){ g.scale(3,3); drawHeroAt(id,SPR_PAD_X,SPR_PAD_Y,1,'stand',g); }

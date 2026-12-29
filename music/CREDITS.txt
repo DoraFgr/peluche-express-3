@@ -1,0 +1,16 @@
+Musiques du jeu Peluche Express 3
+Toutes les musiques sont de Kevin MacLeod (incompetech.com),
+sous licence Creative Commons Attribution 4.0 : http://creativecommons.org/licenses/by/4.0/
+
+Village de Noël      noel.mp3       "Dreamy Flashback" Kevin MacLeod (incompetech.com)
+Prairie aux boutons  prairie.mp3    "Carpe Diem" Kevin MacLeod (incompetech.com)
+La Forêt             foret.mp3      "Thatched Villagers" Kevin MacLeod (incompetech.com)
+Fort des oreillers   oreillers.mp3  "Glitter Blast" Kevin MacLeod (incompetech.com)
+Montagne enneigée    neige.mp3      "Frost Waltz (Alternate)" Kevin MacLeod (incompetech.com)
+Nuages de bonbons    bonbons.mp3    "Teddy Bear Waltz" Kevin MacLeod (incompetech.com)
+Le Petit Château     chateau.mp3    "Village Consort" Kevin MacLeod (incompetech.com)
+Nuit étoilée         nuit.mp3       "Mining by Moonlight" Kevin MacLeod (incompetech.com)
+Montagne de braise   braise.mp3     "Call to Adventure" Kevin MacLeod (incompetech.com)
+
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
