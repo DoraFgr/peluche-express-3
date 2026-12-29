@@ -10,7 +10,9 @@ Montagne enneigée    neige.mp3      "Frost Waltz (Alternate)" Kevin MacLeod (in
 Nuages de bonbons    bonbons.mp3    "Teddy Bear Waltz" Kevin MacLeod (incompetech.com)
 Le Petit Château     chateau.mp3    "Village Consort" Kevin MacLeod (incompetech.com)
 Nuit étoilée         nuit.mp3       "Mining by Moonlight" Kevin MacLeod (incompetech.com)
-Montagne de braise   braise.mp3     "Call to Adventure" Kevin MacLeod (incompetech.com)
+Montagne de braise   braise.mp3     "Psychedelic Crater" Kevin MacLeod (incompetech.com)
+
+Modifications : fichiers compressés ; volume de « Psychedelic Crater » un peu baissé.
 
 Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/

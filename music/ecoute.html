@@ -54,7 +54,7 @@ const SONGS=[
   ['Nuages de bonbons','bonbons.mp3','Teddy Bear Waltz'],
   ['Le Petit Château','chateau.mp3','Village Consort'],
   ['Nuit étoilée','nuit.mp3','Mining by Moonlight'],
-  ['Montagne de braise','braise.mp3','Call to Adventure'],
+  ['Montagne de braise','braise.mp3','Psychedelic Crater'],
 ];
 const a=document.getElementById('a'), list=document.getElementById('list'), short=document.getElementById('short');
 let cur=-1;
@@ -63,7 +63,7 @@ const VOTE=location.protocol==='file:';
 document.body.classList.toggle('local',VOTE);
 // les votes sont gardés par titre de chanson : une chanson qui ne change pas garde son vote
 const KEY='pe3_votes', saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-for(const t of ['Village Consort','Glitter Blast','Frost Waltz (Alternate)','Mining by Moonlight','Dreamy Flashback','Carpe Diem','Thatched Villagers','Call to Adventure']) if(!saved[t]) saved[t]='oui';   // déjà aimées
+for(const t of ['Village Consort','Glitter Blast','Frost Waltz (Alternate)','Mining by Moonlight','Dreamy Flashback','Carpe Diem','Thatched Villagers','Psychedelic Crater']) if(!saved[t]) saved[t]='oui';   // déjà aimées
 const vote={}; SONGS.forEach((s,i)=>{ if(saved[s[2]]) vote[i]=saved[s[2]]; });
 const done=i=>VOTE&&vote[i]==='oui';   // déjà validée : on ne la rejoue pas
 SONGS.forEach(([lvl,f,t],i)=>{

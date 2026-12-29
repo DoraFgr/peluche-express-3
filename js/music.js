@@ -92,7 +92,7 @@ const MUSIC_FILES={
   'Nuages de bonbons':   'music/bonbons.mp3',    // Teddy Bear Waltz
   'Le Petit Château':    'music/chateau.mp3',    // Village Consort
   'Nuit étoilée':        'music/nuit.mp3',       // Mining by Moonlight
-  'Montagne de braise':  'music/braise.mp3',     // Call to Adventure
+  'Montagne de braise':  'music/braise.mp3',     // Psychedelic Crater
 };
 const MUSIC_VOL=.35;               // plus bas que les bruitages
 let mEl=null, mSrc='';
