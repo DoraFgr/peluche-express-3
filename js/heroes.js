@@ -15,6 +15,36 @@ const HEROES = {
   bunny:    { name:'Pompon',   kind:'bunny', pal:{b:'#f6f1ea',l:'#ffffff',k:'#8a7d92',p:'#f7a6c4',d:'#f7a6c4',r:'#3a86ff'} },
   cat:      { name:'Mimi',     kind:'cat',   pal:{b:'#9aa0ad',l:'#e9ecf2',k:'#4a4e5c',p:'#f78fa0',d:'#6b7080',r:'#ef4b4b'} },
 };
+// LES COULEURS : pour chaque copain, la première est sa couleur normale. name : le nom qu'il prend avec cette couleur.
+// Pour en ajouter une : copie une ligne, change le nom et les couleurs (mêmes lettres que plus haut).
+const HERO_COLORS = {
+  fox:[ {name:'Filou'},
+    {name:'Flocon',   pal:{b:'#eef3f8',l:'#ffffff',k:'#5f7188',p:'#ffa9bd',d:'#8fa3bd',r:'#e8473f'}},
+    {name:'Cendre',   pal:{b:'#545a68',l:'#eef0f5',k:'#1f222a',p:'#ff9fb0',d:'#1f222a',r:'#ffd23f'}},
+    {name:'Noisette', pal:{b:'#b5501f',l:'#f7e3c8',k:'#5a230a',p:'#ff9fb0',d:'#2a1a10',r:'#3fa34d'}},
+    {name:'Praline',  pal:{b:'#ff8fc0',l:'#fff0f7',k:'#a83a72',p:'#ff5fa2',d:'#7a2a5a',r:'#7b6fd6'}},
+    {name:'Azur',     pal:{b:'#4f8fe8',l:'#eaf3ff',k:'#1f4a8f',p:'#ff9fb0',d:'#1a2f66',r:'#ffd23f'}} ],
+  seahorse:[ {name:'Orie'},
+    {name:'Corail',   pal:{b:'#f48a8a',k:'#b0484f',c:'#f6a530',f:'#7b6fd6',y:'#ffe08a',h:'#ec4f82'}},
+    {name:'Lilas',    pal:{b:'#b08ae0',k:'#6b4aa8',c:'#ec4f82',f:'#5fcfae',y:'#ffd54a',h:'#ec4f82'}} ],
+  seahorse2:[ {name:'Marin'},
+    {name:'Soleil',   pal:{b:'#f5c542',k:'#a87a10',c:'#f37b1d',f:'#3a86ff',y:'#fff3b0',h:'#ec4f82'}},
+    {name:'Perle',    pal:{b:'#e9eef5',k:'#7f8aa0',c:'#8fd3f4',f:'#f7a6c4',y:'#ffffff',h:'#ec4f82'}} ],
+  bear:[ {name:'Nounours'},
+    {name:'Miel',     pal:{b:'#e8a83a',l:'#fbe3b0',k:'#7a4f0c',p:'#f39ab4',d:'#7a4f0c',r:'#3a86ff'}},
+    {name:'Banquise', pal:{b:'#f2f4f7',l:'#ffffff',k:'#7f8aa0',p:'#f39ab4',d:'#a9b4c6',r:'#3fa34d'}},
+    {name:'Guimauve', pal:{b:'#f7a6c4',l:'#fff0f6',k:'#a8487a',p:'#ff6fa8',d:'#a8487a',r:'#7b6fd6'}} ],
+  bunny:[ {name:'Pompon'},
+    {name:'Caramel',  pal:{b:'#c98d5a',l:'#f6e3cc',k:'#6e4424',p:'#f7a6c4',d:'#f7a6c4',r:'#3fa34d'}},
+    {name:'Réglisse', pal:{b:'#4d4a57',l:'#d9d6e0',k:'#1e1c24',p:'#f7a6c4',d:'#f7a6c4',r:'#ffd23f'}},
+    {name:'Lavande',  pal:{b:'#c3b1ec',l:'#f4efff',k:'#6b55a8',p:'#f7a6c4',d:'#f7a6c4',r:'#ef4b4b'}} ],
+  cat:[ {name:'Mimi'},
+    {name:'Roussette',pal:{b:'#f0923a',l:'#fff0dc',k:'#8a4a10',p:'#f78fa0',d:'#b8621c',r:'#3a86ff'}},
+    {name:'Minuit',   pal:{b:'#34323d',l:'#cfcbd8',k:'#121118',p:'#f78fa0',d:'#121118',r:'#ffd23f'}},
+    {name:'Neige',    pal:{b:'#f6f4f1',l:'#ffffff',k:'#8a8494',p:'#f78fa0',d:'#c9c2d0',r:'#7b6fd6'}} ],
+};
+const colorsOf=id=>HERO_COLORS[id]||[{name:HEROES[id]?.name||''}];
+const heroName=(id,c)=>colorsOf(id)[c]?.name||HEROES[id]?.name||'';
 const FRAMES=['stand','walk1','walk2','jump'];
 
 // petits outils de dessin
@@ -108,12 +138,15 @@ function drawSeahorse(g,h,fr){
 // on dessine chaque pose une seule fois, en grand, puis on la réduit dans le jeu (rapide et doux)
 const SPR_RES=4, SPR_PAD_X=4, SPR_PAD_Y=12, SPR_W=40, SPR_H=48;
 const SPR={};
-for(const id in HEROES){ SPR[id]={};
+function makeSpr(h){ const S={};
   for(const fr of FRAMES){
     const c=document.createElement('canvas'); c.width=SPR_W*SPR_RES; c.height=SPR_H*SPR_RES; const g=c.getContext('2d');
     g.scale(SPR_RES,SPR_RES); g.translate(SPR_PAD_X,SPR_PAD_Y);
-    (HEROES[id].kind==='seahorse'?drawSeahorse:drawAnimal)(g,HEROES[id],fr);
+    (h.kind==='seahorse'?drawSeahorse:drawAnimal)(g,h,fr);
     const f=document.createElement('canvas'); f.width=c.width; f.height=c.height; const fg=f.getContext('2d'); fg.translate(c.width,0); fg.scale(-1,1); fg.drawImage(c,0,0);
-    SPR[id][fr]={r:c,l:f};
-  } }
+    S[fr]={r:c,l:f};
+  } return S; }
+// chaque couleur n'est dessinée qu'au moment où on s'en sert la première fois
+function sprOf(id,c){ const k=c?id+'~'+c:id; if(!SPR[k]){ const v=c&&colorsOf(id)[c]?.pal; SPR[k]=makeSpr(v?Object.assign({},HEROES[id],{pal:v}):HEROES[id]); } return SPR[k]; }
+for(const id in HEROES) sprOf(id,0);
 
