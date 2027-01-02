@@ -21,7 +21,7 @@ const needAll=()=>raceAll;
 const allMode=()=>race&&numPlayers===2;   // en Course : chacun ses propres boutons (comme ses monstres)
 const gotFor=p=>allMode()?p.got:levelGot();
 let raceModes=loadJSON('pe_racemodes',[1,4]); if(!Array.isArray(raceModes)||raceModes.length!==2) raceModes=[1,4];
-let heroIds=['fox','bear'];
+let heroIds=['fox','bear'], heroColors=[0,0];   // heroColors : numéro de la couleur (0 = la couleur normale)
 heroIds=heroIds.map((h,i)=>HEROES[h]?h:['fox','bear'][i]);  // "Ajouter un dessin" est retiré pour l'instant
 let pBtn=[0,0], levelStartBtn=[0,0], allTotal=0, wins=[0,0], raceWinner=-1;
 let grid=[], W=0, enemies=[], parts=[], bumps={}, T=0, stateT=0, goalX=0, trainX=0, menuCam=0, prevMenuCam=0, prevTrainX=0;

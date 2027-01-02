@@ -24,11 +24,12 @@ function startGame(m){
 }
 // écran titre : le petit train passe avec tous les copains
 let titleX=-420;
+const TITLE_CARS=Math.ceil(Object.keys(HEROES).length/2);   // deux copains par wagon : un wagon de plus si on ajoute des héros
 function showTitle(){ state='title'; hideMsg(); players=[]; loadLevel(0,true); menuCam=prevMenuCam=0; titleX=-420; stage.classList.remove('menu'); menuEl.innerHTML=''; }
 function drawTitle(){
   ctx.fillStyle='#8d8fa0'; ctx.fillRect(0,GROUND*TILE-3,VW,3);   // les rails
   ctx.fillStyle='#6b4a32'; for(let x=0;x<VW;x+=24) ctx.fillRect(x,GROUND*TILE,12,4);
-  drawTrain({x:titleX,cars:3,riders:Object.keys(HEROES)});
+  drawTrain({x:titleX,cars:TITLE_CARS,riders:Object.keys(HEROES)});
   if(T%9===0&&titleX>-200&&titleX<VW) part({x:titleX+151,y:GROUND*TILE-70,vx:-1.4,vy:-1.4-Math.random(),life:70,max:70,size:9+Math.random()*5,color:'#ffffffd0'});
   banner('Peluche Express 3',VW/2,78,VH/2-120);
   banner('Les copains en peluche prennent le petit train',VW/2,24,VH/2-62);
@@ -206,7 +207,7 @@ function updTrain(){
   if(stateT>=CLEAR_T) nextLevel();
 }
 function stepInner(){
-  if(state==='title'){ menuCam+=.4; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } titleX+=1.8; if(titleX-84*3>VW+10){   /* le dernier wagon est sorti de l'écran */ titleX=-420; if(AC&&!muted) sfx.whistle(); } updEnemies(); updParts(); return; }
+  if(state==='title'){ menuCam+=.4; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } titleX+=1.8; if(titleX-84*TITLE_CARS>VW+10){   /* le dernier wagon est sorti de l'écran */ titleX=-420; if(AC&&!muted) sfx.whistle(); } updEnemies(); updParts(); return; }
   if(state==='menu'){ menuCam+=.8; if(menuCam>W*TILE-VW){ menuCam=0; prevMenuCam=0; } updPlats(); updEnemies(); updParts(); return; }
   if(state==='pause'||state==='over') return;
   if(state==='win'){ updParts(); if(T%6===0) confetti(players[0].cam+Math.random()*viewW(),-10); return; }
@@ -407,14 +408,14 @@ function drawFlyer(e){
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx+6*d,cy-2,4,0,7); ctx.fill(); ctx.fillStyle='#1d1630'; ctx.beginPath(); ctx.arc(cx+7*d,cy-2,2,0,7); ctx.fill();
   ctx.globalAlpha=1;
 }
-function drawHeroAt(id,x,y,face,frame,g=ctx){
+function drawHeroAt(id,x,y,face,frame,g=ctx,c=0){
   if(id==='custom'&&customImg){
     g.save(); g.translate(x+16,y); if(face<0) g.scale(-1,1);
     const s=Math.min(32/customImg.width,32/customImg.height), w=customImg.width*s, h=customImg.height*s;
     g.drawImage(customImg,-w/2,32-h,w,h); g.restore(); return;
   }
   const sm=g.imageSmoothingEnabled; g.imageSmoothingEnabled=true;
-  g.drawImage(SPR[HEROES[id]?id:'fox'][frame][face<0?'l':'r'],x-SPR_PAD_X,y-SPR_PAD_Y,SPR_W,SPR_H); g.imageSmoothingEnabled=sm;
+  g.drawImage(sprOf(HEROES[id]?id:'fox',HEROES[id]?c:0)[frame][face<0?'l':'r'],x-SPR_PAD_X,y-SPR_PAD_Y,SPR_W,SPR_H); g.imageSmoothingEnabled=sm;
 }
 function drawPlayer(p){
   if(p.inTrain||p.out) return;
@@ -427,7 +428,7 @@ function drawPlayer(p){
   if(p.mode===1){ const flap=(!p.onGround&&p.inp.j)?Math.sin(T*.35)*.35:.15; ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb3d1'; ctx.lineWidth=2;
     for(const s of [-1,1]){ ctx.save(); ctx.translate(x+16-p.face*4,y+18); ctx.rotate(s*(-.6-flap)); ctx.beginPath(); ctx.ellipse(s*10,-4,11,6,0,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); } }
   const bob=HEROES[heroIds[p.i]]?.noLegs?Math.round(Math.sin(T*.12+p.i)*2+(fr==='jump'?-2:0)):0;
-  drawHeroAt(heroIds[p.i],x,y+bob,p.face,fr);
+  drawHeroAt(heroIds[p.i],x,y+bob,p.face,fr,ctx,heroColors[p.i]);
   if(numPlayers===2){ ctx.font='700 13px Fredoka, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=p.i?'#3a86ff':'#ef4b4b'; ctx.fillText('J'+(p.i+1),x+16,y-(HEROES[heroIds[p.i]]?.noLegs?18:8)); }
 }
 // le petit train. Sans options : celui de la gare, à la fin du niveau.
@@ -445,7 +446,7 @@ function drawTrain(o={}){
   // wagons de passagers
   for(let k=cars-1;k>=0;k--){ const wx=gx-84*k;
     if(o.riders) o.riders.slice(k*2,k*2+2).forEach((id,j)=>drawHeroAt(id,wx+4+j*32,gy-58+wob,1,'stand'));
-    else if(k===0) players.forEach((p,i)=>{ if(p.inTrain) drawHeroAt(heroIds[i],wx+(numPlayers===2?4+i*32:18),gy-58+wob,1,'stand'); });
+    else if(k===0) players.forEach((p,i)=>{ if(p.inTrain) drawHeroAt(heroIds[i],wx+(numPlayers===2?4+i*32:18),gy-58+wob,1,'stand',ctx,heroColors[i]); });
     rr(wx,gy-40+wob,70,28,6,'#3a86ff','#1d1630'); ctx.fillStyle='#ffd23f'; ctx.fillRect(wx+6,gy-34+wob,58,5);
     ctx.fillStyle='#1d1630'; ctx.fillRect(wx+66,gy-24,18,4); }
   // locomotive
